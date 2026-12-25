@@ -9,7 +9,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Gallery({ images, name, category }: { images: string[]; name: string; category: string }) {
   const canSpin = images.length >= 3;
-  const [mode, setMode] = useState<"spin" | "photo">(canSpin ? "spin" : "photo");
+  const [mode, setMode] = useState<"spin" | "photo">("photo");
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
 
@@ -57,7 +57,7 @@ export function Gallery({ images, name, category }: { images: string[]; name: st
 
         {canSpin && (
           <div className="glass absolute left-4 top-4 flex rounded-full p-1 text-xs font-bold" role="group" aria-label="View">
-            {(["spin", "photo"] as const).map((m) => (
+            {(["photo", "spin"] as const).map((m) => (
               <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className="relative rounded-full px-3.5 py-1.5">
                 {mode === m && <motion.span layoutId="gallery-mode" className="absolute inset-0 rounded-full bg-leaf-700" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
                 <span className={`relative ${mode === m ? "text-white" : "text-leaf-800"}`}>{m === "spin" ? "3D · 360°" : "Photos"}</span>

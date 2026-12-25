@@ -8,7 +8,7 @@ import { toLine } from "./add-to-cart";
 import { useCart } from "./cart";
 import { BagIcon } from "./icons";
 import { Price } from "./price";
-import { CardSpin } from "./product/card-spin";
+import Image from "next/image";
 
 export function StockBadge({ product }: { product: Product }) {
   if (product.stock <= 0) return <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[0.7rem] font-bold text-white">Out of stock</span>;
@@ -58,7 +58,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           {/* No transform on the photo wrapper: the pack must blend straight onto the tinted panel. */}
           {front && (
             <div className="absolute inset-[9%]">
-              <CardSpin images={product.images} name={product.name} priority={priority} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
+              <Image src={front} alt={product.name} fill priority={priority} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="cutout transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:[transform:translateY(-6px)_scale(1.04)]" />
             </div>
           )}
           <motion.div aria-hidden style={{ background: sheen }} className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />

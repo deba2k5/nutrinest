@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, MotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Turntable } from "../product/turntable";
+import Image from "next/image";
 
 const CHAPTERS = [
   { k: "Choose", t: "A short shelf, chosen with care.", d: "Daily multivitamins and minerals, plant protein and fibre, and Ayurvedic herbal blends. A small range we can know well." },
@@ -14,13 +14,12 @@ const CHAPTERS = [
 
 type Props = { images: string[]; name: string; slug: string; category: string };
 
-/** A pinned, scroll-driven story: four short chapters while a real product turns through its angle photos. */
+/** A pinned, scroll-driven story: four short chapters beside a real product. */
 export function Story({ images, name, slug, category }: Props) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
-  const angle = useTransform(p, [0, 1], [-20, reduce ? -20 : 340]);
   const scale = useTransform(p, [0, 0.15, 0.85, 1], [0.86, 1, 1, 0.92]);
   const ring = useTransform(p, [0, 1], [0, 1]);
   const [active, setActive] = useState(0);
@@ -67,16 +66,16 @@ export function Story({ images, name, slug, category }: Props) {
               ))}
             </ol>
             <Link href={`/product/${slug}`} className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-turmeric-200 underline-offset-4 hover:underline">
-              See {name} in 360° →
+              See {name} →
             </Link>
           </div>
 
-          {/* Turning product */}
+          {/* The product */}
           <motion.div style={{ scale }} className="order-1 mx-auto w-[min(56vw,30rem)] md:order-2 md:w-[min(42vw,30rem)]">
             <div className={`tint-${category} relative isolate aspect-square overflow-hidden rounded-full shadow-[0_40px_120px_-30px_rgb(0_0_0/0.6)] ring-1 ring-white/20`}>
               <div aria-hidden className="absolute inset-[18%] rounded-full bg-white/60 blur-2xl" />
               <div className="absolute inset-[8%]">
-                <Turntable images={images} name={name} angle={angle} interactive={false} showHint={false} sizes="(max-width: 768px) 60vw, 480px" className="h-full w-full" />
+                {images[0] && <Image src={images[0]} alt={name} fill sizes="(max-width: 768px) 60vw, 480px" className="object-contain mix-blend-multiply" />}
               </div>
             </div>
           </motion.div>

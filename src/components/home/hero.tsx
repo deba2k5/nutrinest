@@ -4,7 +4,7 @@ import { motion, MotionValue, type TargetAndTransition, useMotionValue, useReduc
 import Link from "next/link";
 import { useRef } from "react";
 import { ArrowIcon } from "../icons";
-import { Turntable } from "../product/turntable";
+import Image from "next/image";
 import { Typewriter } from "../typewriter";
 import { useIntroDone } from "./intro";
 
@@ -104,7 +104,7 @@ export function Hero({ product }: { product: HeroProduct | null }) {
           </motion.ul>
         </motion.div>
 
-        {/* Product stage: one pack turning in 3D on a lit pedestal */}
+        {/* Product stage: one pack on a lit pedestal */}
         <div className="relative order-first mx-auto aspect-square w-full max-w-[21rem] sm:max-w-[28rem] lg:order-none lg:max-w-[36rem]">
           <motion.div className="absolute inset-[6%] rounded-full bg-gradient-to-br from-turmeric-100 via-cream to-leaf-100 shadow-lift ring-1 ring-white" {...show(0.2, { opacity: 0, scale: 0.7 })} />
           <motion.div className="absolute inset-[1%]" {...show(0.4, { opacity: 0, rotate: -40 })}>
@@ -147,7 +147,7 @@ type Enter = { initial: false | TargetAndTransition; animate: TargetAndTransitio
 
 type StageProps = { product: HeroProduct; sx: MotionValue<number>; sy: MotionValue<number>; p: MotionValue<number>; enter: Enter };
 
-/** The featured pack: a slow 3D turn you can grab, a little pointer and scroll parallax, and a contact shadow. */
+/** The featured pack: a little pointer and scroll parallax, an idle float, and a contact shadow. */
 function Stage({ product, sx, sy, p, enter }: StageProps) {
   const reduce = useReducedMotion();
   const x = useTransform(sx, (v) => v * 18);
@@ -169,7 +169,7 @@ function Stage({ product, sx, sy, p, enter }: StageProps) {
         <motion.div {...enter}>
           <motion.div animate={reduce ? undefined : { y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
             <div className="relative aspect-square">
-              <Turntable images={product.images} name={product.name} speed={8} showHint={false} priority sizes="(max-width: 1024px) 80vw, 420px" className="h-full w-full" />
+              {product.images[0] && <Image src={product.images[0]} alt={product.name} fill priority sizes="(max-width: 1024px) 80vw, 420px" className="object-contain" />}
             </div>
           </motion.div>
         </motion.div>
@@ -180,7 +180,7 @@ function Stage({ product, sx, sy, p, enter }: StageProps) {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-turmeric-400 opacity-70" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-turmeric-500" />
           </span>
-          {product.name.replace(/^Nutrilite\s+/i, "")} · drag to turn
+          {product.name.replace(/^Nutrilite\s+/i, "")} · view
           <ArrowIcon width={14} height={14} className="transition-transform group-hover:translate-x-0.5" />
         </Link>
       </motion.div>

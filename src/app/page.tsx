@@ -77,7 +77,7 @@ export default async function Home() {
                 )}
               </h2>
             </div>
-            <p className="max-w-sm text-muted">Every pack turns in 3D. Hover to spin it faster, or open it to turn it yourself and read every detail from the label.</p>
+            <p className="max-w-sm text-muted">Open any pack to turn it in 3D, all the way round, and read every detail from the label.</p>
           </Reveal>
           {range.length === 0 ? (
             <Reveal className="mx-auto mt-12 max-w-xl rounded-[2rem] bg-white p-10 text-center shadow-soft">
