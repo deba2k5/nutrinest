@@ -21,9 +21,9 @@ export default function Privacy() {
       <h2>How long we keep it</h2>
       <p>Order records are kept for as long as the law requires for tax and accounts (usually 8 years). You can ask us to delete your account at any time.</p>
       <h2>Your rights</h2>
-      <p>Under the Digital Personal Data Protection Act, 2023 you can ask to see, correct or erase your personal data, or withdraw consent. Write to {STORE.grievanceOfficer.email}.</p>
+      <p>Under the Digital Personal Data Protection Act, 2023 you can ask to see, correct or erase your personal data, or withdraw consent. Contact our grievance officer on {STORE.grievanceOfficer.email || `WhatsApp or phone, ${STORE.grievanceOfficer.phone}`}.</p>
       <h2>Contact</h2>
-      <p>{STORE.seller.legalName}, {STORE.seller.address}. Email: {STORE.seller.email}.</p>
+      <p>{STORE.seller.legalName}, {STORE.seller.address}. Phone & WhatsApp: {STORE.seller.phone}{STORE.seller.email ? `. Email: ${STORE.seller.email}` : ""}.</p>
     </InfoPage>
   );
 }

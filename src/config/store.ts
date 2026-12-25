@@ -1,5 +1,5 @@
 // Everything a shopper is legally owed about who they are buying from.
-// REPLACE every value in [square brackets] with your real, registered details before going live.
+// Leave a value as "" to hide that line until you have it (email, GSTIN).
 
 export const STORE = {
   name: "NutriNest",
@@ -8,19 +8,21 @@ export const STORE = {
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "916290277345", // country code + number, no "+"
 
   seller: {
-    legalName: "[Registered business name]",
-    address: "[Building, street, area], [City], [State] – [PIN]",
-    phone: "[+91 00000 00000]",
-    email: "[support@yourdomain.in]",
-    gstin: "[GSTIN, if registered]",
+    legalName: "NutriNest",
+    address: "Kolkata, West Bengal, India",
+    phone: "+91 62902 77345",
+    email: "",
+    gstin: "",
+    // Amway Business Owner ID of the person running the store.
+    aboId: "7029048035",
   },
 
   grievanceOfficer: {
-    name: "[Grievance officer's full name]",
+    name: "NutriNest customer care",
     designation: "Grievance Officer",
-    phone: "[+91 00000 00000]",
-    email: "[grievance@yourdomain.in]",
-    address: "[Office address]",
+    phone: "+91 62902 77345",
+    email: "",
+    address: "Kolkata, West Bengal, India",
     hours: "Monday to Saturday, 10 am – 6 pm",
   },
 } as const;

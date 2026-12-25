@@ -3,7 +3,7 @@ import { WhatsAppIcon } from "@/components/icons";
 import { InfoPage } from "@/components/info-page";
 import { STORE } from "@/config/store";
 
-export const metadata: Metadata = { title: "Contact us", description: "Contact NutriNest by WhatsApp, phone or email. Seller and grievance officer details." };
+export const metadata: Metadata = { title: "Contact us", description: "Contact NutriNest in Kolkata by WhatsApp or phone on +91 62902 77345. Seller, ABO ID and grievance officer details." };
 
 export default function Contact() {
   const s = STORE.seller;
@@ -19,11 +19,21 @@ export default function Contact() {
         <br />
         {s.address}
         <br />
-        Phone: {s.phone}
+        Phone & WhatsApp: <a className="text-leaf-700 underline" href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>{s.phone}</a>
+        {s.email && (
+          <>
+            <br />
+            Email: <a className="text-leaf-700 underline" href={`mailto:${s.email}`}>{s.email}</a>
+          </>
+        )}
         <br />
-        Email: <a className="text-leaf-700 underline" href={`mailto:${s.email}`}>{s.email}</a>
-        <br />
-        GSTIN: {s.gstin}
+        Amway Business Owner (ABO) ID: {s.aboId}
+        {s.gstin && (
+          <>
+            <br />
+            GSTIN: {s.gstin}
+          </>
+        )}
       </p>
       <h2>Grievance officer</h2>
       <p>
@@ -34,9 +44,13 @@ export default function Contact() {
         <br />
         {g.address}
         <br />
-        Phone: {g.phone}
-        <br />
-        Email: <a className="text-leaf-700 underline" href={`mailto:${g.email}`}>{g.email}</a>
+        Phone & WhatsApp: <a className="text-leaf-700 underline" href={`tel:${g.phone.replace(/[^\d+]/g, "")}`}>{g.phone}</a>
+        {g.email && (
+          <>
+            <br />
+            Email: <a className="text-leaf-700 underline" href={`mailto:${g.email}`}>{g.email}</a>
+          </>
+        )}
         <br />
         Hours: {g.hours}
       </p>

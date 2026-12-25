@@ -8,7 +8,7 @@ export default function Terms() {
   return (
     <InfoPage eyebrow="Legal" title="Terms of use" updated="25 December 2026">
       <h2>Who we are</h2>
-      <p>This store is run by {STORE.seller.legalName}, {STORE.seller.address} (“we”). By placing an order you agree to these terms.</p>
+      <p>This store, {STORE.seller.legalName}, {STORE.seller.address}, is run by an independent Amway Business Owner (ABO ID {STORE.seller.aboId}) (“we”). By placing an order you agree to these terms.</p>
       <h2>Prices</h2>
       <p>All prices are in Indian rupees (₹) and include all applicable taxes. The delivery fee is shown before you pay. We check prices and stock when you place the order; the amount you pay is the amount shown at checkout.</p>
       <h2>Orders</h2>
@@ -18,7 +18,7 @@ export default function Terms() {
       <h2>Delivery, returns and refunds</h2>
       <p>See our shipping and returns policies, which form part of these terms.</p>
       <h2>Complaints</h2>
-      <p>Contact our grievance officer, {STORE.grievanceOfficer.name}, at {STORE.grievanceOfficer.email}. These terms are governed by the laws of India.</p>
+      <p>Contact our grievance officer, {STORE.grievanceOfficer.name}, on {STORE.grievanceOfficer.email || STORE.grievanceOfficer.phone}. These terms are governed by the laws of India.</p>
     </InfoPage>
   );
 }

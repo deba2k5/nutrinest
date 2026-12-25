@@ -57,7 +57,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Is NutriNest the official Amway website?",
-    a: "No. NutriNest is an independent online store that sells Nutrilite products. Nutrilite and Amway are trademarks of their respective owners.",
+    a: "No. NutriNest is run by an independent Amway Business Owner (ABO ID 7029048035) based in Kolkata. It is not the official Amway website. Nutrilite and Amway are trademarks of their respective owners.",
   },
   {
     q: "How do I order Nutrilite products online?",
@@ -88,6 +88,8 @@ export function organizationLd() {
     description: SEO_DESCRIPTION,
     areaServed: { "@type": "Country", name: "India" },
     currenciesAccepted: "INR",
+    telephone: STORE.seller.phone,
+    address: { "@type": "PostalAddress", addressLocality: "Kolkata", addressRegion: "West Bengal", addressCountry: "IN" },
     contactPoint: { "@type": "ContactPoint", contactType: "customer service", url: `https://wa.me/${STORE.whatsapp}`, areaServed: "IN", availableLanguage: ["en", "hi", "bn"] },
   };
 }

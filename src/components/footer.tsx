@@ -34,10 +34,18 @@ export function Footer() {
               <p className="font-semibold text-white">{s.legalName}</p>
               <p>{s.address}</p>
               <p>
-                <a className="underline-offset-4 hover:underline" href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>{s.phone}</a> ·{" "}
-                <a className="underline-offset-4 hover:underline" href={`mailto:${s.email}`}>{s.email}</a>
+                <a className="underline-offset-4 hover:underline" href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>{s.phone}</a>
+                {" · "}
+                <a className="underline-offset-4 hover:underline" href={`https://wa.me/${STORE.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                {s.email && (
+                  <>
+                    {" · "}
+                    <a className="underline-offset-4 hover:underline" href={`mailto:${s.email}`}>{s.email}</a>
+                  </>
+                )}
               </p>
-              <p>GSTIN: {s.gstin}</p>
+              <p>Amway Business Owner (ABO) ID: <span className="font-semibold text-white">{s.aboId}</span></p>
+              {s.gstin && <p>GSTIN: {s.gstin}</p>}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
@@ -58,8 +66,9 @@ export function Footer() {
               <address className="space-y-1 text-sm not-italic text-leaf-200">
                 <p className="font-semibold text-white">{g.name}</p>
                 <p>{g.designation}</p>
-                <p><a href={`mailto:${g.email}`} className="hover:text-white">{g.email}</a></p>
-                <p>{g.phone}</p>
+                <p>{g.address}</p>
+                {g.email && <p><a href={`mailto:${g.email}`} className="hover:text-white">{g.email}</a></p>}
+                <p><a href={`tel:${g.phone.replace(/[^\d+]/g, "")}`} className="hover:text-white">{g.phone}</a></p>
                 <p>{g.hours}</p>
               </address>
             </div>
@@ -68,7 +77,7 @@ export function Footer() {
         <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-leaf-300 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {STORE.name}. All prices in ₹, inclusive of all taxes.</p>
           <p>Orders on WhatsApp · confirmed in the chat</p>
-          <p className="basis-full text-xs text-leaf-400">NutriNest is an independent store, not the official Amway or Nutrilite website. Nutrilite and Amway are trademarks of their respective owners.</p>
+          <p className="basis-full text-xs text-leaf-400">NutriNest is run by an independent Amway Business Owner (ABO ID {s.aboId}) and is not the official Amway or Nutrilite website. Nutrilite and Amway are trademarks of their respective owners.</p>
         </div>
       </div>
     </footer>
