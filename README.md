@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NutriNest
 
-## Getting Started
+A mobile-first online store for kitchen, body care and home products. Built with Next.js 16, Tailwind CSS 4, Motion, Supabase and Razorpay, ready to deploy on Vercel.
 
-First, run the development server:
+## What's included
+
+- **Storefront:** home, shop (search, category, price, sort), product pages, cart, checkout, order confirmation, order tracking, customer accounts with order history, and the About, Contact, Shipping, Returns, Privacy and Terms pages.
+- **Payments:**
+  - Razorpay for UPI, cards and net banking. Prices are recalculated on the server, and every payment is checked by its signature and by the webhook.
+  - "Order on WhatsApp", with the items, total and address already filled in.
+- **Delivery:** ₹49, free above ₹799.
+- **Admin** at `/admin`:
+  - Products: add, edit and delete, with photos, MRP, price and stock.
+  - Orders: move each one through new → packed → shipped → delivered.
+  - Mark WhatsApp payments as received.
+  - Low-stock alerts.
+  - Stock goes down automatically when an order is paid.
+- **Security:**
+  - Row-level security on every table.
+  - Secrets are read only from environment variables.
+  - Rate limits on checkout, sign-in and tracking.
+- **SEO:** titles, descriptions, Product structured data, a sitemap and robots.txt.
+- **Sample range:** 12 clearly marked sample products with original illustrations.
+
+## Run it on your computer
 
 ```bash
+npm install
+cp .env.example .env.local   # add ADMIN_PASSWORD if you want to use /admin locally
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without Supabase keys the store runs in development mode:
+- Data is saved in `.data/store.json`.
+- Sign-in needs no email.
+- Payments are simulated, so no money moves.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Go live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Supabase**
+   - Create a project.
+   - In the SQL editor, run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql` (the sample products).
+   - Under Authentication, create your admin user and turn on the email OTP template so customers get a 6-digit code.
+   - Make that user an admin: `insert into public.admins (user_id) values ('<the user id>');`
+2. **Razorpay**
+   - Create API keys.
+   - Add a webhook to `https://your-domain/api/razorpay/webhook` for `payment.captured`, `order.paid` and `payment.failed`, with a webhook secret.
+3. **Vercel**
+   - Import the repo.
+   - Add every variable from `.env.example` under Project → Settings → Environment Variables.
+   - Deploy.
+4. **Your details**
+   - Replace every `[bracketed]` value in `src/config/store.ts` with your registered business, seller and grievance officer details.
+   - Replace the sample products with your real range. Untick "Mark as sample product" or delete the samples.
 
-## Learn More
+## Notes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- All money is stored in paise.
+- The selling price can never be above the MRP.
+- A struck-through MRP and "Save ₹…" appear only when the price is really lower.
+- The site shows no reviews or ratings until real ones exist, and product text should avoid medical claims.
