@@ -18,6 +18,8 @@ export type BuildModel = {
   capColor: [number, number, number];
   /** How many photos were used. */
   frames: number;
+  /** Where neighbouring photos are stitched, in degrees (front = 0). */
+  seams: number[];
 };
 
 export type BuildResult = BuildModel | { ok: false; reason: string };

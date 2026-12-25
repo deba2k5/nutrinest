@@ -129,38 +129,80 @@ async function build(urls: string[]): Promise<BuildResult> {
   while (bottom > top && radius[bottom] < 6) bottom--;
   if (bottom - top < 80) return { ok: false, reason: "pack too small" };
 
-  // Unwrap the label. For each angle around the pack, prefer the photo that faced it most directly,
-  // and blend neighbouring photos where they overlap.
+  // Each photo's own scale: its pack can be a few percent wider or narrower than the shared outline.
+  const N = shots.length;
+  const scale = shots.map((p) => {
+    const ratios: number[] = [];
+    for (let y = top; y <= bottom; y += 4) if (p.L[y] >= 0 && radius[y] > 0) ratios.push((p.R[y] - p.L[y]) / 2 / radius[y]);
+    const m = median(ratios);
+    return m > 0.85 && m < 1.15 ? m : 1;
+  });
+  const xAt = (k: number, y: number, phi: number) => shots[k].cx + radius[y] * scale[k] * Math.max(-0.985, Math.min(0.985, Math.sin(phi)));
+
+  // Stitching. Every angle comes from exactly one photo (no see-through blending, so words are never doubled).
+  // Between two neighbouring photos the seam runs through the plainest nearby strip of label, where any
+  // small misfit between the photos can't be seen.
+  // Kept in order around the pack, 0–360°, so each seam sits between neighbours.
+  const est = estimateAngles(shots, angles, radius, scale, top, bottom).map((a) => (((a % 360) + 360) % 360) * DEG);
+  const seams: number[] = []; // seams[k]: angle where photo k hands over to photo k+1
+  for (let k = 0; k < N; k++) {
+    const a0 = est[k], a1 = est[(k + 1) % N] + (k + 1 === N ? Math.PI * 2 : 0);
+    const mid = (a0 + a1) / 2;
+    let bestS = mid, bestE = Infinity;
+    for (let d = -22; d <= 22; d += 1) {
+      const sAng = mid + d * DEG;
+      const p0 = sAng - a0, p1 = sAng - a1;
+      if (Math.abs(p0) > 78 * DEG || Math.abs(p1) > 78 * DEG) continue;
+      let e = 0;
+      for (let y = top + 4; y < bottom - 4; y += 3) {
+        for (const [kk, ph] of [[k, p0], [(k + 1) % N, p1]] as const) {
+          const x = xAt(kk, y, ph);
+          e += Math.abs(grey(shots[kk], x + 2, y) - grey(shots[kk], x - 2, y)) + Math.abs(grey(shots[kk], x, y + 2) - grey(shots[kk], x, y - 2));
+        }
+      }
+      e *= 1 + Math.abs(d) / 60; // prefer seams near the middle when strips are equally plain
+      if (e < bestE) { bestE = e; bestS = sAng; }
+    }
+    seams.push(bestS);
+  }
+
   const W = 2048, H = bottom - top + 1;
   const pano = new Uint8ClampedArray(W * H * 4);
-  const N = shots.length;
-  const sinPhi = shots.map(() => new Float32Array(W));
-  const weight = shots.map(() => new Float32Array(W));
+  const FEATHER = 1.5 * DEG;
+  // For each column: the photo it comes from, and (near a seam) the neighbour it blends into over a hair's width.
+  const own = new Int8Array(W), other = new Int8Array(W), mix = new Float32Array(W);
+  const phiOf = (k: number, theta: number) => wrap(theta - est[k]);
   for (let u = 0; u < W; u++) {
     const theta = (u / W) * Math.PI * 2;
-    for (let k = 0; k < N; k++) {
-      let phi = theta - (angles[k] * Math.PI) / 180;
-      phi = ((phi + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-      const c = Math.cos(phi);
-      weight[k][u] = Math.abs(phi) < (100 * Math.PI) / 180 ? Math.pow(Math.max(c, 0), 6) + 1e-4 : 0;
-      sinPhi[k][u] = Math.max(-0.985, Math.min(0.985, Math.sin(phi)));
+    // Find the segment [seams[k-1], seams[k]) that belongs to photo k.
+    let k = 0;
+    for (let j = 0; j < N; j++) {
+      const start = seams[(j - 1 + N) % N], end = seams[j];
+      // Both measured forward from the segment's start.
+      const tt = ((theta - start) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const ll = ((end - start) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) || Math.PI * 2;
+      if (tt < ll) { k = j; break; }
     }
+    own[u] = k; other[u] = k; mix[u] = 0;
+    const toEnd = wrap(seams[k] - theta), fromStart = wrap(theta - seams[(k - 1 + N) % N]);
+    if (Math.abs(toEnd) < FEATHER) { other[u] = (k + 1) % N; mix[u] = 0.5 - toEnd / (2 * FEATHER); }
+    else if (Math.abs(fromStart) < FEATHER) { other[u] = (k - 1 + N) % N; mix[u] = 0.5 - fromStart / (2 * FEATHER); }
   }
-  const col = [0, 0, 0];
+  const col = [0, 0, 0], col2 = [0, 0, 0];
   for (let yi = 0; yi < H; yi++) {
     const y = top + yi;
-    const r = radius[y];
     for (let u = 0; u < W; u++) {
-      let sr = 0, sg = 0, sb = 0, sw = 0;
-      for (let k = 0; k < N; k++) {
-        const w = weight[k][u];
-        if (!w) continue;
-        const p = shots[k];
-        sample(p, p.cx + r * sinPhi[k][u], y, col);
-        sr += col[0] * w; sg += col[1] * w; sb += col[2] * w; sw += w;
+      const theta = (u / W) * Math.PI * 2;
+      const k = own[u];
+      sample(shots[k], xAt(k, y, phiOf(k, theta)), y, col);
+      const m = mix[u];
+      if (m > 0) {
+        const j = other[u];
+        sample(shots[j], xAt(j, y, phiOf(j, theta)), y, col2);
+        col[0] = col[0] * (1 - m) + col2[0] * m; col[1] = col[1] * (1 - m) + col2[1] * m; col[2] = col[2] * (1 - m) + col2[2] * m;
       }
       const o = (yi * W + u) * 4;
-      pano[o] = sr / sw; pano[o + 1] = sg / sw; pano[o + 2] = sb / sw; pano[o + 3] = 255;
+      pano[o] = col[0]; pano[o + 1] = col[1]; pano[o + 2] = col[2]; pano[o + 3] = 255;
     }
   }
 
@@ -189,7 +231,89 @@ async function build(urls: string[]): Promise<BuildResult> {
     pixels: pano,
     capColor: [cr / cc / 255, cg / cc / 255, cb / cc / 255],
     frames: N,
+    seams: seams.map((a) => Math.round((((a / DEG) % 360) + 360) % 360)),
   };
+}
+
+const DEG = Math.PI / 180;
+
+function wrap(a: number) {
+  return ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+}
+
+function grey(p: Photo, x: number, y: number) {
+  const x0 = Math.max(0, Math.min(S - 2, Math.floor(x)));
+  const f = Math.max(0, Math.min(1, x - x0));
+  const i = (y * S + x0) * 4;
+  const a = p.px[i] * 0.3 + p.px[i + 1] * 0.59 + p.px[i + 2] * 0.11;
+  const b = p.px[i + 4] * 0.3 + p.px[i + 5] * 0.59 + p.px[i + 6] * 0.11;
+  return a * (1 - f) + b * f;
+}
+
+/**
+ * Where each photo was really taken (degrees, front = 0, positive to the right). Studios don't always turn a
+ * pack by exactly 90°, and a wrong guess paints the same words twice. Each photo's label edges are slid around
+ * the pack until they line up with the photos already placed; a match is used only when it is convincing.
+ */
+function estimateAngles(shots: Photo[], guess: number[], radius: Float32Array, scale: number[], top: number, bottom: number) {
+  const LIM = 62, STEP = 0.5, COLS = Math.round((2 * LIM) / STEP) + 1;
+  const rows: number[] = [];
+  for (let y = Math.round(top + (bottom - top) * 0.22); y <= bottom - (bottom - top) * 0.06; y += 3) rows.push(y);
+  const R = rows.length;
+  // Edge strength of each photo, unwrapped over its own well-seen angles.
+  const edges = shots.map((p, k) => {
+    const g = new Float32Array(R * COLS);
+    rows.forEach((y, i) => {
+      for (let c = 0; c < COLS; c++) g[i * COLS + c] = grey(p, p.cx + radius[y] * scale[k] * Math.sin((-LIM + c * STEP) * DEG), y);
+    });
+    const e = new Float32Array(R * COLS);
+    for (let i = 1; i < R - 1; i++) for (let c = 1; c < COLS - 1; c++) {
+      const o = i * COLS + c;
+      e[o] = Math.abs(g[o + 1] - g[o - 1]) + Math.abs(g[o + COLS] - g[o - COLS]);
+    }
+    return e;
+  });
+  const norm = (a: number) => ((a + 180) % 360 + 360) % 360 - 180;
+  const est = guess.map(norm);
+  const placed = [0];
+  const order = est.map((g, k) => ({ k, d: Math.abs(g) })).filter((o) => o.k !== 0).sort((a, b) => a.d - b.d).map((o) => o.k);
+  for (const k of order) {
+    const g = est[k];
+    let bestA = g, bestS = -Infinity;
+    for (let a = g - 40; a <= g + 40; a += 1) {
+      let total = 0, count = 0;
+      for (const j of placed) {
+        const delta = norm(a - est[j]);
+        const shift = Math.round(delta / STEP);
+        let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, n = 0;
+        for (let i = 1; i < R - 1; i++) {
+          for (let cj = 1; cj < COLS - 1; cj++) {
+            const ck = cj - shift;
+            if (ck < 1 || ck >= COLS - 1) continue;
+            const x = edges[j][i * COLS + cj], y = edges[k][i * COLS + ck];
+            sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; n++;
+          }
+        }
+        if (n < 300) continue;
+        const vx = sxx / n - (sx / n) ** 2, vy = syy / n - (sy / n) ** 2;
+        if (vx < 1 || vy < 1) continue;
+        const ncc = (sxy / n - (sx / n) * (sy / n)) / Math.sqrt(vx * vy);
+        const overlap = (n / (R - 2)) * STEP;
+        total += ncc * Math.sqrt(Math.min(1, overlap / 40));
+        count++;
+      }
+      if (!count) continue;
+      const score = total / count;
+      if (score > bestS) { bestS = score; bestA = a; }
+    }
+    if (bestS >= 0.28) est[k] = bestA;
+    placed.push(k);
+  }
+  // The photos must still run in order around the pack, with sensible gaps; otherwise trust the guess.
+  const around = est.map((a) => ((a % 360) + 360) % 360);
+  for (let k = 1; k < around.length; k++) if (around[k] - around[k - 1] < 25) return guess;
+  if (360 - around[around.length - 1] < 25) return guess;
+  return est;
 }
 
 self.onmessage = async (e: MessageEvent<BuildRequest>) => {

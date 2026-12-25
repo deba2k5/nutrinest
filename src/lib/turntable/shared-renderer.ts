@@ -25,6 +25,7 @@ let renderer: import("three").WebGLRenderer | null = null;
 const jobs = new Set<Job>();
 let raf = 0;
 let lastTick = 0;
+let curW = 0, curH = 0;
 
 async function ensure() {
   if (renderer) return renderer;
@@ -39,14 +40,15 @@ async function ensure() {
 
 function tick(now: number) {
   raf = jobs.size ? requestAnimationFrame(tick) : 0;
-  // About 40 frames a second is plenty for a slow turn and keeps phones cool.
-  if (now - lastTick < 24 || document.hidden || !renderer || !THREE) return;
+  // About 30 frames a second is plenty for a slow turn and keeps phones cool.
+  if (now - lastTick < 32 || document.hidden || !renderer || !THREE) return;
   lastTick = now;
   for (const j of jobs) {
     if (!j.visible()) continue;
     const w = j.target.width, h = j.target.height;
     if (!w || !h) continue;
-    renderer.setSize(w, h, false);
+    // Resizing reallocates the drawing buffer, so only do it when a card's size actually differs.
+    if (w !== curW || h !== curH) { renderer.setSize(w, h, false); curW = w; curH = h; }
     j.pack.fit(w, h);
     j.pack.pack.rotation.y = THREE.MathUtils.degToRad(j.deg());
     renderer.render(j.pack.scene, j.pack.camera);

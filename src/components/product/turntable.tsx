@@ -67,7 +67,7 @@ export function Turntable({ images, name, angle, speed = 9, interactive = true, 
         setState("failed");
         return;
       }
-      if (process.env.NODE_ENV !== "production") console.info("[turntable] ok", name, model.frames);
+      if (process.env.NODE_ENV !== "production") console.info("[turntable] ok", name, model.frames, model.seams?.join(","));
       try {
         const THREE = await import("three");
         if (disposed) return;
