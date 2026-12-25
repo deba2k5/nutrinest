@@ -196,3 +196,49 @@ input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* ---------- Visual system additions ---------- */
+@layer components {
+  /* Frosted panel used by the floating navbar and overlays. */
+  .glass {
+    background: rgb(255 252 245 / 0.72);
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 0 0 1px rgb(23 37 27 / 0.06), 0 18px 40px -18px rgb(23 37 27 / 0.28);
+  }
+  /* Product photos are shot on white: multiply lets the tinted panel show through, so products float. */
+  .cutout {
+    mix-blend-mode: multiply;
+    object-fit: contain;
+  }
+  .tint-daily-nutrition { background: radial-gradient(120% 90% at 50% 18%, #fff7e3 0%, #fbe7b8 55%, #f3d38a 100%); }
+  .tint-protein-gut { background: radial-gradient(120% 90% at 50% 18%, #f4faf2 0%, #dcebd8 55%, #bcd8b7 100%); }
+  .tint-ayurveda { background: radial-gradient(120% 90% at 50% 18%, #fdf3ea 0%, #f3dcc6 55%, #e7c19d 100%); }
+  .text-balance { text-wrap: balance; }
+  .caret {
+    display: inline-block;
+    width: 0.08em;
+    margin-left: 0.04em;
+    height: 0.9em;
+    transform: translateY(0.1em);
+    background: currentColor;
+    animation: caret 1s steps(1) infinite;
+  }
+  .stroke-text {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-leaf-300);
+  }
+}
+
+@keyframes caret {
+  50% { opacity: 0; }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 40s linear infinite;
+}
+.intro-skip .intro-overlay {
+  display: none;
+}

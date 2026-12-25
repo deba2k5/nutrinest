@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { CATEGORIES } from "@/config/store";
@@ -68,18 +69,39 @@ export function ShopView({ products }: { products: Product[] }) {
 
   const active = CATEGORIES.find((c) => c.slug === category);
   const filtersOn = !!(category || price || params.get("q"));
+  const banner = products.filter((p) => p.images[0] && (!category || p.category === category)).slice(0, 3).map((p) => p.images[0]);
 
   return (
     <div className="container-x pb-10 pt-10 md:pt-14">
-      <header className="max-w-2xl">
-        <p className="eyebrow">{active ? "Category" : "The shop"}</p>
-        <motion.h1 key={active?.slug ?? "all"} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mt-3 text-5xl text-leaf-800 md:text-6xl">
-          {active ? active.name : "All products"}
-        </motion.h1>
-        <p className="mt-3 text-muted">{active ? active.blurb : "Everything in the NutriNest range."} All prices include taxes.</p>
+      <header className={`${active ? `tint-${active.slug}` : "bg-gradient-to-br from-turmeric-100 via-cream to-leaf-100"} relative isolate overflow-hidden rounded-[2.25rem] px-6 py-10 ring-1 ring-ink/5 md:px-12 md:py-14`}>
+        <div aria-hidden className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-white/50 blur-3xl" />
+        <div className="relative max-w-xl">
+          <p className="eyebrow">{active ? "Category" : "The shop"}</p>
+          <motion.h1 key={active?.slug ?? "all"} initial={{ opacity: 0, y: 18, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="mt-3 text-[2.6rem] leading-[1.05] text-leaf-800 md:text-7xl">
+            {active ? active.name : <>All <span className="italic text-turmeric-500">products</span></>}
+          </motion.h1>
+          <p className="mt-3 max-w-sm text-muted">{active ? `${active.blurb}.` : "Everything in the NutriNest range."} All prices include taxes.</p>
+        </div>
+        {/* A few packs from this shelf, floating on the banner */}
+        <div aria-hidden className="pointer-events-none absolute bottom-0 right-2 hidden h-full w-[42%] sm:block">
+          <AnimatePresence mode="popLayout">
+            {banner.map((src, i) => (
+              <motion.div
+                key={(active?.slug ?? "all") + src}
+                className={`absolute aspect-square mix-blend-multiply ${["bottom-[6%] right-[30%] w-[46%]", "bottom-[2%] right-[2%] w-[38%]", "bottom-[30%] right-[58%] w-[30%]"][i]}`}
+                initial={{ opacity: 0, y: 40, rotate: [0, 8, -8][i] }}
+                animate={{ opacity: 1, y: 0, rotate: [0, 6, -6][i] }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.8, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Image src={src} alt="" fill sizes="20vw" className="object-contain" />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
       </header>
 
-      <div className="sticky top-0 z-30 -mx-5 mt-8 bg-cream/85 px-5 py-3 backdrop-blur-xl md:static md:mx-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
+      <div className="sticky top-[4.6rem] z-30 -mx-5 mt-8 bg-cream/85 px-5 py-3 backdrop-blur-xl md:static md:mx-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <label className="relative flex-1">
             <span className="sr-only">Search products</span>

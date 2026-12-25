@@ -76,7 +76,7 @@ export default async function ProductPage({ params }: Props) {
       </nav>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <Gallery images={p.images} name={p.name} />
+        <Gallery images={p.images} name={p.name} category={p.category} />
 
         <div className="lg:py-4">
           <Reveal y={16}>
