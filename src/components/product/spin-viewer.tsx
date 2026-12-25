@@ -115,31 +115,21 @@ export function SpinViewer({ images, name, autoSpin = true, angle: external, siz
 }
 
 function Frame({ src, k, n, pos, alt, sizes, priority }: { src: string; k: number; n: number; pos: MotionValue<number>; alt: string; sizes: string; priority?: boolean }) {
-  // Between photo `lo` and the next one: `lo` stays underneath at full strength while the next fades in on top.
-  // When the turn completes, the top photo becomes the new `lo` at the same strength, so there is no jump.
-  // The crossfade is kept to the middle of each turn, so most of the time one clean photo shows.
-  const ramp = (t: number) => {
-    const u = Math.min(1, Math.max(0, (t - 0.3) / 0.4));
-    return u * u * (3 - 2 * u);
-  };
-  const opacity = useTransform(pos, (f) => {
-    const lo = Math.floor(f) % n;
+  // Only one photo is ever shown, so photos never overlap. As the pack turns away the photo narrows and
+  // drifts aside; halfway it hands over to the next photo, which arrives narrow and widens back.
+  const near = (f: number) => ((Math.round(f) % n) + n) % n;
+  const opacity = useTransform(pos, (f) => (near(f) === k ? 1 : 0));
+  const scaleX = useTransform(pos, (f) => {
     const t = f - Math.floor(f);
-    if (k === lo) return 1;
-    if (k === (lo + 1) % n) return ramp(t);
-    return 0;
+    return 0.8 + 0.2 * Math.cos(2 * Math.PI * t);
   });
-  // A small sideways drift (outgoing leaves, incoming arrives) sells the turn.
   const x = useTransform(pos, (f) => {
-    const lo = Math.floor(f) % n;
     const t = f - Math.floor(f);
-    if (k === lo) return `${-t * 7}%`;
-    if (k === (lo + 1) % n) return `${(1 - t) * 7}%`;
-    return "0%";
+    return `${(t < 0.5 ? -t : 1 - t) * 8}%`;
   });
-  const zIndex = useTransform(pos, (f) => (k === Math.floor(f) % n ? 1 : 2));
+  const zIndex = 1;
   return (
-    <motion.div style={{ opacity, zIndex, x }} className="absolute inset-0">
+    <motion.div style={{ opacity, zIndex, x, scaleX }} className="absolute inset-0">
       <Image src={src} alt={alt} fill sizes={sizes} priority={priority} draggable={false} className="object-contain" />
     </motion.div>
   );

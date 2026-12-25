@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { categoryName } from "@/config/store";
 import type { Product } from "@/lib/types";
@@ -9,6 +8,7 @@ import { toLine } from "./add-to-cart";
 import { useCart } from "./cart";
 import { BagIcon } from "./icons";
 import { Price } from "./price";
+import { CardSpin } from "./product/card-spin";
 
 export function StockBadge({ product }: { product: Product }) {
   if (product.stock <= 0) return <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[0.7rem] font-bold text-white">Out of stock</span>;
@@ -20,7 +20,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const { add, setOpen } = useCart();
   const reduce = useReducedMotion();
   const out = product.stock <= 0;
-  const [front, side] = product.images;
+  const [front] = product.images;
   // Show the brand as a quiet line under a shorter title, for names like "Nutrilite Fiber".
   const brand = /^Nutrilite\s/.test(product.name) ? "Nutrilite" : null;
   const title = brand ? product.name.slice(brand.length + 1) : product.name;
@@ -55,26 +55,10 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         >
           <div aria-hidden className="absolute left-1/2 top-[44%] h-[62%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/55 blur-2xl" />
           <div aria-hidden className="absolute bottom-[9%] left-1/2 h-[5%] w-[48%] -translate-x-1/2 rounded-[50%] bg-ink/20 blur-lg transition-all duration-700 group-hover:w-[40%] group-hover:bg-ink/15" />
-          {/* No transform on the photo wrapper: the photos must blend straight onto the tinted panel. */}
+          {/* No transform on the photo wrapper: the pack must blend straight onto the tinted panel. */}
           {front && (
             <div className="absolute inset-[9%]">
-              <Image
-                src={front}
-                alt={product.name}
-                fill
-                priority={priority}
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                className={`cutout transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${side ? "group-hover:opacity-0 group-hover:[transform:perspective(800px)_translateY(-8px)_rotateY(75deg)]" : "group-hover:[transform:translateY(-8px)_scale(1.05)]"}`}
-              />
-              {side && (
-                <Image
-                  src={side}
-                  alt=""
-                  fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  className="cutout opacity-0 transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] [transform:perspective(800px)_rotateY(-75deg)] group-hover:opacity-100 group-hover:[transform:perspective(800px)_translateY(-8px)_rotateY(0deg)]"
-                />
-              )}
+              <CardSpin images={product.images} name={product.name} priority={priority} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
             </div>
           )}
           <motion.div aria-hidden style={{ background: sheen }} className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />

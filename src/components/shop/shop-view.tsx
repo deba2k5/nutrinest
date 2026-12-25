@@ -88,9 +88,9 @@ export function ShopView({ products }: { products: Product[] }) {
             {banner.map((src, i) => (
               <motion.div
                 key={(active?.slug ?? "all") + src}
-                className={`absolute aspect-square mix-blend-multiply ${["bottom-[6%] right-[30%] w-[46%]", "bottom-[2%] right-[2%] w-[38%]", "bottom-[30%] right-[58%] w-[30%]"][i]}`}
-                initial={{ opacity: 0, y: 40, rotate: [0, 8, -8][i] }}
-                animate={{ opacity: 1, y: 0, rotate: [0, 6, -6][i] }}
+                className={`absolute aspect-square mix-blend-multiply ${["bottom-[14%] right-[34%] w-[32%]", "bottom-[6%] right-[1%] w-[32%]", "bottom-[6%] right-[67%] w-[32%]"][i]}`}
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.8, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
               >

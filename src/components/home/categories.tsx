@@ -8,10 +8,12 @@ import { ArrowIcon } from "../icons";
 
 export type CategoryTile = { slug: string; name: string; blurb: string; count: number; images: string[]; fallback: string };
 
+// Three packs side by side in their own columns, so no pack ever covers another.
+// The middle one is a little larger and higher; each column drifts at its own pace as the card scrolls.
 const FAN = [
-  { cls: "left-[30%] top-[6%] w-[46%] z-[3]", r: 0, depth: 1 },
-  { cls: "left-[6%] top-[18%] w-[38%] z-[2]", r: -9, depth: 1.8 },
-  { cls: "right-[4%] top-[20%] w-[36%] z-[1]", r: 9, depth: 2.4 },
+  { cls: "left-[33%] top-[9%] w-[34%]", depth: 0.5, delay: 0 },
+  { cls: "left-[1%] top-[17%] w-[31%]", depth: 1, delay: 0.08 },
+  { cls: "right-[1%] top-[17%] w-[31%]", depth: 1, delay: 0.16 },
 ];
 
 export function Categories({ tiles }: { tiles: CategoryTile[] }) {
@@ -68,13 +70,12 @@ function Tile({ tile, index }: { tile: CategoryTile; index: number }) {
 }
 
 function Layer({ src, fan, progress, reduce }: { src: string; fan: (typeof FAN)[number]; progress: MotionValue<number>; reduce: boolean }) {
-  // Back layers travel further than the front one, which gives the card its depth as it scrolls past.
-  const y = useTransform(progress, [0, 1], [reduce ? 0 : 50 * fan.depth, reduce ? 0 : -50 * fan.depth]);
+  const y = useTransform(progress, [0, 1], [reduce ? 0 : 24 * fan.depth, reduce ? 0 : -24 * fan.depth]);
   return (
     // Blend on the moving layer itself so the white photo background melts into the tinted card.
-    <motion.div style={{ y, rotate: fan.r }} className={`absolute aspect-square mix-blend-multiply ${fan.cls}`}>
-      <div className={`relative h-full w-full transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${fan.r < 0 ? "group-hover:-translate-x-3 group-hover:-rotate-3" : fan.r > 0 ? "group-hover:translate-x-3 group-hover:rotate-3" : "group-hover:-translate-y-3 group-hover:scale-105"}`}>
-        <Image src={src} alt="" fill sizes="(max-width: 768px) 45vw, 15vw" className="object-contain" />
+    <motion.div style={{ y }} className={`absolute aspect-[4/5] mix-blend-multiply ${fan.cls}`}>
+      <div className="relative h-full w-full transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2" style={{ transitionDelay: `${fan.delay}s` }}>
+        <Image src={src} alt="" fill sizes="(max-width: 768px) 40vw, 15vw" className="object-cover" />
       </div>
     </motion.div>
   );

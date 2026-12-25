@@ -4,6 +4,7 @@ import { motion, type MotionValue, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { buildTurntable } from "@/lib/turntable/client";
+import { createPackScene } from "@/lib/turntable/scene";
 import type { BuildModel } from "@/lib/turntable/types";
 import { SpinViewer } from "./spin-viewer";
 
@@ -61,7 +62,12 @@ export function Turntable({ images, name, angle, speed = 9, interactive = true, 
       starting = true;
       const model = await buildTurntable(images);
       if (disposed) return;
-      if (!model.ok) { setState("failed"); return; }
+      if (!model.ok) {
+        if (process.env.NODE_ENV !== "production") console.warn("[turntable]", name, model.reason);
+        setState("failed");
+        return;
+      }
+      if (process.env.NODE_ENV !== "production") console.info("[turntable] ok", name, model.frames);
       try {
         const THREE = await import("three");
         if (disposed) return;
@@ -120,11 +126,6 @@ type Three = typeof import("three");
 type OptsRef = { current: { angle?: MotionValue<number>; speed: number; interactive: boolean; reduce: boolean | null } };
 
 function mount(THREE: Three, m: BuildModel, hostEl: HTMLDivElement, isVisible: () => boolean, opts: OptsRef, onReady: () => void, onTouch: () => void) {
-  const s = 1 / 100; // photo px → world units
-  const half = (m.size / 2) * s;
-  const yOf = (py: number) => (m.size / 2 - py) * s;
-  const yTop = yOf(m.top), yBot = yOf(m.bottom);
-
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -136,73 +137,13 @@ function mount(THREE: Three, m: BuildModel, hostEl: HTMLDivElement, isVisible: (
   canvas.style.display = "block";
   hostEl.appendChild(canvas);
 
-  const scene = new THREE.Scene();
-  // Framed like the photo: a narrow lens, looking very slightly down so the lid's top shows.
-  const camera = new THREE.PerspectiveCamera(14, 1, 1, 100);
-  const dist = half / Math.tan(THREE.MathUtils.degToRad(7));
-  const elev = THREE.MathUtils.degToRad(6);
-  camera.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist);
-  camera.lookAt(0, 0, 0);
-
-  // Lighting: soft studio fill, a key from front-left, a warm fill from the right and a rim from behind.
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe9e3d3, 1.55));
-  const key = new THREE.DirectionalLight(0xffffff, 1.9);
-  key.position.set(-4, 3, 6);
-  const fill = new THREE.DirectionalLight(0xfff1dc, 0.45);
-  fill.position.set(5, 1, 3);
-  const rim = new THREE.DirectionalLight(0xffffff, 1.1);
-  rim.position.set(3, 4, -6);
-  scene.add(key, fill, rim);
-
-  // The pack: a surface of revolution following its measured outline, wrapped in the unwrapped label.
-  const pts = m.profileY.map((py, i) => new THREE.Vector2(Math.max(m.profileR[i] * s, 0.002), yOf(py))).reverse();
-  const body = new THREE.LatheGeometry(pts, 160);
-  const pos = body.getAttribute("position");
-  const uv = body.getAttribute("uv");
-  for (let i = 0; i < pos.count; i++) uv.setY(i, (yTop - pos.getY(i)) / (yTop - yBot));
-  uv.needsUpdate = true;
-
-  const label = new THREE.DataTexture(m.pixels, m.width, m.height, THREE.RGBAFormat);
-  label.colorSpace = THREE.SRGBColorSpace;
-  label.wrapS = THREE.RepeatWrapping;
-  label.generateMipmaps = true;
-  label.minFilter = THREE.LinearMipmapLinearFilter;
-  label.magFilter = THREE.LinearFilter;
-  label.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  label.needsUpdate = true;
-
-  const skin = new THREE.MeshPhysicalMaterial({
-    map: label,
-    emissive: 0xffffff,
-    emissiveMap: label,
-    emissiveIntensity: 0.32,
-    roughness: 0.48,
-    metalness: 0,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.28,
-    side: THREE.DoubleSide,
-  });
-  const pack = new THREE.Group();
-  pack.add(new THREE.Mesh(body, skin));
-
-  // The lid's top face.
-  const capGeo = new THREE.CircleGeometry(Math.max(m.profileR[0] * s, 0.01), 96);
-  capGeo.rotateX(-Math.PI / 2);
-  const capMat = new THREE.MeshPhysicalMaterial({ roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.3 });
-  capMat.color.setRGB(m.capColor[0], m.capColor[1], m.capColor[2], THREE.SRGBColorSpace);
-  const cap = new THREE.Mesh(capGeo, capMat);
-  cap.position.y = yTop;
-  pack.add(cap);
-  scene.add(pack);
+  const { scene, camera, pack, fit, dispose: disposePack } = createPackScene(THREE, m, renderer.capabilities.getMaxAnisotropy());
 
   const resize = () => {
     const w = hostEl.clientWidth, h = hostEl.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    // Keep the whole photo square in view whatever the box shape.
-    camera.fov = w >= h ? 14 : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(7)) / camera.aspect));
-    camera.updateProjectionMatrix();
+    fit(w, h);
   };
   const ro = new ResizeObserver(resize);
   ro.observe(hostEl);
@@ -275,7 +216,7 @@ function mount(THREE: Three, m: BuildModel, hostEl: HTMLDivElement, isVisible: (
     hostEl.removeEventListener("pointerup", up);
     hostEl.removeEventListener("pointercancel", up);
     hostEl.removeEventListener("keydown", keydown);
-    body.dispose(); capGeo.dispose(); skin.dispose(); capMat.dispose(); label.dispose();
+    disposePack();
     renderer.dispose();
     renderer.forceContextLoss();
     canvas.remove();
