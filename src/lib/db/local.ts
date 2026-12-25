@@ -2,7 +2,6 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SAMPLE_PRODUCTS } from "../sample-products";
 import type { FulfilmentStatus, NewOrder, Order, Product } from "../types";
 import { type Repo, SetupError } from "./repo";
 
@@ -17,7 +16,7 @@ async function load(): Promise<Data> {
   try {
     return JSON.parse(await readFile(FILE, "utf8")) as Data;
   } catch {
-    return { products: structuredClone(SAMPLE_PRODUCTS), orders: [] };
+    return { products: [], orders: [] };
   }
 }
 

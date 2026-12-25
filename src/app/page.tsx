@@ -9,9 +9,9 @@ import { CATEGORIES, STORE } from "@/config/store";
 import { repo } from "@/lib/db";
 
 const CATEGORY_ART: Record<string, string> = {
-  kitchen: "/images/products/turmeric-powder.svg",
-  "body-care": "/images/products/ubtan-face-pack.svg",
-  home: "/images/products/beeswax-pillar-candle.svg",
+  kitchen: "/images/categories/kitchen.svg",
+  "body-care": "/images/categories/body-care.svg",
+  home: "/images/categories/home.svg",
 };
 
 const CATEGORY_TINT: Record<string, string> = {
@@ -27,7 +27,9 @@ export default async function Home() {
   const products = (await repo().listProducts()).filter((p) => p.active);
   const best = products.filter((p) => p.bestseller).slice(0, 8);
   const bestsellers = best.length ? best : products.slice(0, 8);
-  const art = [products[0], products[4], products[9]].filter(Boolean).map((p) => ({ src: p.images[0], alt: p.name }));
+  // Hero shows real product photos once there are three; until then, the category illustrations.
+  const photos = products.filter((p) => p.images[0]).slice(0, 3).map((p) => ({ src: p.images[0], alt: p.name }));
+  const art = photos.length === 3 ? photos : CATEGORIES.map((c) => ({ src: CATEGORY_ART[c.slug], alt: c.name }));
   const anySample = products.some((p) => p.isSample);
 
   return (
@@ -72,18 +74,27 @@ export default async function Home() {
           <Reveal className="text-center">
             <p className="eyebrow">Bestsellers</p>
             <h2 id="best-title" className="mt-3 text-4xl text-leaf-800 md:text-5xl">The ones people come back for</h2>
-            {anySample && <p className="mx-auto mt-3 max-w-lg text-sm text-muted">These are sample products to show how the store works. They will be replaced with the real range.</p>}
+            {anySample && <p className="mx-auto mt-3 max-w-lg text-sm text-muted">Some of these are sample products that show how the store works.</p>}
           </Reveal>
-          <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
-            {bestsellers.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 4) * 0.08}>
-                <ProductCard product={p} />
-              </Reveal>
-            ))}
-          </div>
-          <div className="mt-12 text-center">
-            <Link href="/shop" className="btn btn-primary h-14 px-8">Shop all products</Link>
-          </div>
+          {bestsellers.length === 0 ? (
+            <Reveal className="mx-auto mt-12 max-w-xl rounded-[2rem] bg-cream p-10 text-center shadow-soft">
+              <p className="font-display text-3xl text-leaf-800">Our range is arriving soon</p>
+              <p className="mt-2 text-muted">We&apos;re putting the finishing touches on our first products. Check back shortly, or say hello on WhatsApp.</p>
+            </Reveal>
+          ) : (
+            <>
+              <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+                {bestsellers.map((p, i) => (
+                  <Reveal key={p.id} delay={(i % 4) * 0.08}>
+                    <ProductCard product={p} />
+                  </Reveal>
+                ))}
+              </div>
+              <div className="mt-12 text-center">
+                <Link href="/shop" className="btn btn-primary h-14 px-8">Shop all products</Link>
+              </div>
+            </>
+          )}
         </div>
       </section>
 

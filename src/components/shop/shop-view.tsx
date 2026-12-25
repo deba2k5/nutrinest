@@ -84,7 +84,7 @@ export function ShopView({ products }: { products: Product[] }) {
           <label className="relative flex-1">
             <span className="sr-only">Search products</span>
             <SearchIcon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" width={20} height={20} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search turmeric, oil, soap…" className="field rounded-full pl-12 pr-11" type="search" enterKeyHint="search" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products…" className="field rounded-full pl-12 pr-11" type="search" enterKeyHint="search" />
             {q && (
               <button onClick={() => setQ("")} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-leaf-50" aria-label="Clear search">
                 <CloseIcon width={16} height={16} />
@@ -136,8 +136,17 @@ export function ShopView({ products }: { products: Product[] }) {
 
       {shown.length === 0 ? (
         <div className="mt-10 rounded-[2rem] bg-white p-12 text-center shadow-soft">
-          <p className="font-display text-3xl text-leaf-800">Nothing matches that yet</p>
-          <p className="mt-2 text-muted">Try another word, or clear the filters to see everything.</p>
+          {products.length === 0 ? (
+            <>
+              <p className="font-display text-3xl text-leaf-800">Products coming soon</p>
+              <p className="mt-2 text-muted">Our first products are on their way. Please check back shortly.</p>
+            </>
+          ) : (
+            <>
+              <p className="font-display text-3xl text-leaf-800">Nothing matches that yet</p>
+              <p className="mt-2 text-muted">Try another word, or clear the filters to see everything.</p>
+            </>
+          )}
         </div>
       ) : (
         <motion.ul layout className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">

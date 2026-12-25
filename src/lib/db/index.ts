@@ -1,6 +1,5 @@
 import "server-only";
 import { hasSupabase, localMode } from "../env";
-import { SAMPLE_PRODUCTS } from "../sample-products";
 import { localRepo } from "./local";
 import { type Repo, SetupError } from "./repo";
 import { supabaseRepo } from "./supabase";
@@ -11,13 +10,13 @@ const notConnected = async (): Promise<never> => {
   throw new SetupError("The store is not connected to its database yet. Add the Supabase keys to the environment.");
 };
 
-/** A deployed site without Supabase still shows the sample catalogue, but takes no orders. */
+/** A deployed site without Supabase shows the pages with no products and takes no orders. */
 const sampleRepo: Repo = {
   kind: "sample",
-  listProducts: async () => SAMPLE_PRODUCTS,
-  getProduct: async (slug) => SAMPLE_PRODUCTS.find((p) => p.slug === slug) ?? null,
-  getProductById: async (id) => SAMPLE_PRODUCTS.find((p) => p.id === id) ?? null,
-  getProductsByIds: async (ids) => SAMPLE_PRODUCTS.filter((p) => ids.includes(p.id)),
+  listProducts: async () => [],
+  getProduct: async () => null,
+  getProductById: async () => null,
+  getProductsByIds: async () => [],
   createProduct: notConnected,
   updateProduct: notConnected,
   deleteProduct: notConnected,

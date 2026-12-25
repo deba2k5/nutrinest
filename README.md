@@ -20,7 +20,7 @@ A mobile-first online store for kitchen, body care and home products. Built with
   - Secrets are read only from environment variables.
   - Rate limits on checkout, sign-in and tracking.
 - **SEO:** titles, descriptions, Product structured data, a sitemap and robots.txt.
-- **Sample range:** 12 clearly marked sample products with original illustrations.
+- **No products yet:** the store shows a “coming soon” message until you add products in the admin panel.
 
 ## Run it on your computer
 
@@ -39,7 +39,7 @@ Without Supabase keys the store runs in development mode:
 
 1. **Supabase**
    - Create a project.
-   - In the SQL editor, run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql` (the sample products).
+   - In the SQL editor, run `supabase/migrations/0001_init.sql`.
    - Under Authentication, create your admin user and turn on the email OTP template so customers get a 6-digit code.
    - Make that user an admin: `insert into public.admins (user_id) values ('<the user id>');`
 2. **Razorpay**
@@ -51,7 +51,7 @@ Without Supabase keys the store runs in development mode:
    - Deploy.
 4. **Your details**
    - Replace every `[bracketed]` value in `src/config/store.ts` with your registered business, seller and grievance officer details.
-   - Replace the sample products with your real range. Untick "Mark as sample product" or delete the samples.
+   - Add your products at `/admin/products`.
 
 ## Notes
 
