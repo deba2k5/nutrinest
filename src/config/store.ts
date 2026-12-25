@@ -5,7 +5,7 @@ export const STORE = {
   name: "NutriNest",
   tagline: "Everyday nutrition, thoughtfully kept",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919000000000", // country code + number, no "+"
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "916290277345", // country code + number, no "+"
 
   seller: {
     legalName: "[Registered business name]",

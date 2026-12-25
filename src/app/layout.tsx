@@ -4,6 +4,7 @@ import { CartProvider } from "@/components/cart";
 import { CartDrawer } from "@/components/cart-drawer";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { WhatsAppChat } from "@/components/whatsapp-chat";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { STORE } from "@/config/store";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Header />
           <main id="main">{children}</main>
           <Footer />
+          <WhatsAppChat />
           <CartDrawer />
         </CartProvider>
       </body>
