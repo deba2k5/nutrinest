@@ -67,7 +67,7 @@ export function Footer() {
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-leaf-300 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {STORE.name}. All prices in ₹, inclusive of all taxes.</p>
-          <p>Payments by Razorpay · UPI, cards and net banking</p>
+          <p>Orders on WhatsApp · confirmed in the chat</p>
         </div>
       </div>
     </footer>

@@ -94,7 +94,7 @@ export function Hero({ product }: { product: HeroProduct | null }) {
             {[
               ["₹799+", "Free delivery"],
               ["MRP", "Never inflated"],
-              ["UPI", "Cards · WhatsApp"],
+              ["Chat", "Order on WhatsApp"],
             ].map(([k, v]) => (
               <li key={k} className="rounded-2xl bg-white/70 px-3 py-3 shadow-soft ring-1 ring-ink/5 backdrop-blur">
                 <span className="block font-display text-xl text-turmeric-500">{k}</span>

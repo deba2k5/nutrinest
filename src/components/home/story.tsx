@@ -8,7 +8,7 @@ import Image from "next/image";
 const CHAPTERS = [
   { k: "Choose", t: "A short shelf, chosen with care.", d: "Daily multivitamins and minerals, plant protein and fibre, and Ayurvedic herbal blends. A small range we can know well." },
   { k: "Read", t: "The whole label, before you pay.", d: "Every product page lists ingredients, nutrition per serving, how to use it, who it suits and the safety notes printed on the pack." },
-  { k: "Pay fairly", t: "The printed MRP. Nothing invented.", d: "Prices include all taxes. No inflated MRPs, no countdown timers, no made-up offers. Pay by UPI, card, net banking or on WhatsApp." },
+  { k: "Pay fairly", t: "The printed MRP. Nothing invented.", d: "Prices include all taxes. No inflated MRPs, no countdown timers, no made-up offers. Order on WhatsApp and we confirm the total in the chat." },
   { k: "Receive", t: "Sealed, packed by hand, tracked.", d: "Follow your order from packed to delivered. Delivery is ₹49, and free once your order crosses ₹799." },
 ];
 

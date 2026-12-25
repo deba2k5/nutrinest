@@ -12,7 +12,7 @@ export default function Returns() {
       <p>Because many of our products are food or personal care, we can&apos;t take back opened items. Unopened, sealed home products can be returned within 7 days of delivery; return shipping is paid by you.</p>
       <h2>Refunds</h2>
       <ul>
-        <li>Refunds go back to the original payment method (UPI, card or net banking).</li>
+        <li>Refunds go back to the way you paid, as agreed with our team on WhatsApp.</li>
         <li>We start a refund within 2 working days of approving it. Your bank may take 5–7 working days to show it.</li>
         <li>If an item sells out after you&apos;ve paid, we&apos;ll contact you and refund that item in full.</li>
       </ul>

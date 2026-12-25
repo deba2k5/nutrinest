@@ -1,6 +1,6 @@
 import { LeafIcon } from "../icons";
 
-const ITEMS = ["Free delivery above ₹799", "Prices include all taxes", "Pay by UPI, card or net banking", "Order on WhatsApp", "Packed with care", "Simple ingredients"];
+const ITEMS = ["Free delivery above ₹799", "Prices include all taxes", "Order on WhatsApp", "Packed with care", "Simple ingredients"];
 
 export function Marquee() {
   const row = [...ITEMS, ...ITEMS];

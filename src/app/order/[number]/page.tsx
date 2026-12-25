@@ -112,7 +112,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             </div>
             <div className="rounded-[2rem] bg-white p-6 text-sm shadow-soft">
               <h2 className="font-sans text-lg font-bold">Payment</h2>
-              <p className="mt-2 text-muted">{order.channel === "whatsapp" ? "Order on WhatsApp" : "Razorpay (UPI, card or net banking)"}</p>
+              <p className="mt-2 text-muted">{order.channel === "whatsapp" ? "Order on WhatsApp" : "Paid online"}</p>
               <p className="mt-1 font-semibold">{order.paymentStatus === "paid" ? "Paid" : order.paymentStatus === "failed" ? "Payment failed" : "Not paid yet"}</p>
               <p className="mt-3 text-xs text-muted">Placed {date}</p>
             </div>

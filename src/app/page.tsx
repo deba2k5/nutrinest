@@ -116,7 +116,7 @@ export default async function Home() {
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: LeafIcon, t: "Full label details", d: "Ingredients, nutrition, usage and safety notes on every product page." },
-              { icon: ShieldIcon, t: "Secure payments", d: "UPI, cards and net banking through Razorpay, or order on WhatsApp." },
+              { icon: ShieldIcon, t: "Order on WhatsApp", d: "Send your order in one tap. We confirm it, the total and payment details in the chat." },
               { icon: TruckIcon, t: "Tracked delivery", d: "₹49, or free above ₹799. Most orders arrive in 3–7 working days." },
               { icon: ReturnIcon, t: "Easy returns", d: "Damaged or wrong item? Tell us within 48 hours and we'll make it right." },
             ].map((f, i) => (

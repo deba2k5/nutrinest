@@ -15,7 +15,7 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", displa
 export const metadata: Metadata = {
   metadataBase: new URL(STORE.url),
   title: { default: `${STORE.name} · ${STORE.tagline}`, template: `%s · ${STORE.name}` },
-  description: "Shop multivitamins, plant protein, fibre and Ayurvedic herbal supplements from NutriNest. Prices include all taxes. Free delivery above ₹799. Pay by UPI, card or net banking, or order on WhatsApp.",
+  description: "Shop multivitamins, plant protein, fibre and Ayurvedic herbal supplements from NutriNest. Prices include all taxes. Free delivery above ₹799. Order on WhatsAppt banking, or order on WhatsApp.",
   applicationName: STORE.name,
   openGraph: { type: "website", siteName: STORE.name, locale: "en_IN" },
   twitter: { card: "summary_large_image" },

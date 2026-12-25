@@ -14,6 +14,10 @@ export async function POST(req: Request) {
     const first = parsed.error.issues[0];
     return NextResponse.json({ error: first?.message ?? "Please check your details.", field: first?.path.join(".") }, { status: 400 });
   }
+  // Online payment is switched off: orders are placed on WhatsApp only.
+  if (parsed.data.channel !== "whatsapp") {
+    return NextResponse.json({ error: "Online payment isn't available. Please order on WhatsApp." }, { status: 400 });
+  }
   try {
     const customer = await getCustomer();
     return NextResponse.json(await startCheckout(parsed.data, customer?.id ?? null, env.razorpayKeyId));

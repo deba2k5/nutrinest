@@ -234,7 +234,7 @@ export function CheckoutForm({ payments, ordersOpen, email }: { payments: Paymen
             <p className="mt-4 text-center text-xs leading-relaxed text-muted">
               {payments === "razorpay" && "Secure payment by Razorpay: UPI, cards and net banking. "}
               {payments === "simulated" && "Test mode: no Razorpay keys yet, so payments are simulated on this computer. "}
-              WhatsApp orders are confirmed by our team in the chat. By placing an order you agree to our <Link href="/terms" className="underline">terms</Link>.
+              Your order opens in WhatsApp; our team confirms it and the payment details in the chat. By placing an order you agree to our <Link href="/terms" className="underline">terms</Link>.
             </p>
           </OrderSummary>
         </div>

@@ -60,7 +60,7 @@ export function CartView() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <OrderSummary lines={lines} subtotal={subtotal}>
               <Link href="/checkout" className="btn btn-primary mt-6 h-14 w-full text-[1.02rem]">Proceed to checkout</Link>
-              <p className="mt-3 text-center text-xs text-muted">UPI · Cards · Net banking · WhatsApp</p>
+              <p className="mt-3 text-center text-xs text-muted">Order on WhatsApp · confirmed in the chat</p>
             </OrderSummary>
           </div>
         </div>

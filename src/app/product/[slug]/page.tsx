@@ -100,7 +100,7 @@ export default async function ProductPage({ params }: Props) {
 
           <Reveal y={16} delay={0.2} className="mt-8 grid grid-cols-3 gap-3 text-center text-xs font-semibold text-muted">
             <div className="rounded-2xl bg-white p-3 shadow-soft"><TruckIcon className="mx-auto mb-1.5 text-leaf-700" />Free above ₹799</div>
-            <div className="rounded-2xl bg-white p-3 shadow-soft"><ShieldIcon className="mx-auto mb-1.5 text-leaf-700" />Secure payment</div>
+            <div className="rounded-2xl bg-white p-3 shadow-soft"><ShieldIcon className="mx-auto mb-1.5 text-leaf-700" />Order on WhatsApp</div>
             <div className="rounded-2xl bg-white p-3 shadow-soft"><ReturnIcon className="mx-auto mb-1.5 text-leaf-700" />Easy returns</div>
           </Reveal>
 
