@@ -38,17 +38,10 @@ const jar = (fill, lid, title, size, accent) => `
   <rect x="236" y="270" width="328" height="400" rx="46" fill="url(#gloss)"/>
   ${label(280, 370, 240, 220, title, size, accent)}`;
 
-const candle = (title, size) => `
-  <path d="M400 150 q30 50 0 90 q-30 -40 0 -90z" fill="${C.turmeric}"/>
-  <rect x="396" y="236" width="8" height="30" fill="${C.ink}"/>
-  <rect x="270" y="260" width="260" height="410" rx="30" fill="#F2C96B"/>
-  <rect x="270" y="260" width="260" height="410" rx="30" fill="url(#gloss)"/>
-  ${label(295, 380, 210, 210, title, size, C.leaf)}`;
-
 const art = {
-  kitchen: svg(bg("#F8DB8A", "#E7A13A") + jar("#E9A23B", C.leaf, ["Kitchen"], "", C.leaf)),
-  "body-care": svg(bg("#DCEFD8", "#7FB37A") + bottle("#F4F1E6", C.leaf, ["Body care"], "", C.leaf)),
-  home: svg(bg("#F7E6B7", "#D9A441") + candle(["Home"], "")),
+  "daily-nutrition": svg(bg("#F8DB8A", "#E7A13A") + bottle("#F4F1E6", C.leaf, ["Daily", "nutrition"], "", C.leaf)),
+  "protein-gut": svg(bg("#DCEFD8", "#7FB37A") + jar("#F4F1E6", C.leaf, ["Protein", "& fibre"], "", C.leaf)),
+  ayurveda: svg(bg("#F7E6B7", "#D9A441") + jar("#E9A23B", C.leaf, ["Ayurvedic", "herbals"], "", C.leaf)),
 };
 
 for (const [slug, body] of Object.entries(art)) writeFileSync(new URL(`${slug}.svg`, OUT), body);

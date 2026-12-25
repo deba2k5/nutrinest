@@ -70,7 +70,7 @@ export function CartDrawer() {
                   <BagIcon width={36} height={36} />
                 </div>
                 <p className="font-display text-2xl text-leaf-800">Your cart is empty</p>
-                <p className="text-muted">Pantry staples, gentle body care and home basics are waiting.</p>
+                <p className="text-muted">Daily nutrition, protein and herbal supplements are waiting.</p>
                 <Link href="/shop" className="btn btn-primary mt-2">Start shopping</Link>
               </div>
             ) : (

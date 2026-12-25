@@ -21,7 +21,7 @@ export function CartView() {
       ) : lines.length === 0 ? (
         <div className="mt-10 rounded-[2rem] bg-white p-12 text-center shadow-soft">
           <p className="font-display text-3xl text-leaf-800">Your cart is empty</p>
-          <p className="mt-2 text-muted">Find something good for your kitchen, body or home.</p>
+          <p className="mt-2 text-muted">Find something for your daily routine.</p>
           <Link href="/shop" className="btn btn-primary mt-6">Shop now</Link>
         </div>
       ) : (

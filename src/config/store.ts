@@ -3,7 +3,7 @@
 
 export const STORE = {
   name: "NutriNest",
-  tagline: "Everyday goodness for kitchen, body and home",
+  tagline: "Everyday nutrition, thoughtfully kept",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919000000000", // country code + number, no "+"
 
@@ -26,9 +26,9 @@ export const STORE = {
 } as const;
 
 export const CATEGORIES = [
-  { slug: "kitchen", name: "Kitchen", blurb: "Spices, oils and pantry staples" },
-  { slug: "body-care", name: "Body care", blurb: "Gentle, simple daily care" },
-  { slug: "home", name: "Home", blurb: "Clean, calm and useful" },
+  { slug: "daily-nutrition", name: "Daily nutrition", blurb: "Multivitamins, minerals and omega-3" },
+  { slug: "protein-gut", name: "Protein & fibre", blurb: "Plant protein, fibre and probiotics" },
+  { slug: "ayurveda", name: "Ayurvedic herbals", blurb: "Tulsi, chyawanprash and herbal blends" },
 ] as const;
 
 export type CategorySlug = (typeof CATEGORIES)[number]["slug"];

@@ -4,7 +4,7 @@ export type Product = {
   id: string;
   slug: string;
   name: string;
-  category: "kitchen" | "body-care" | "home";
+  category: "daily-nutrition" | "protein-gut" | "ayurveda";
   size: string;
   mrp: number;
   price: number;

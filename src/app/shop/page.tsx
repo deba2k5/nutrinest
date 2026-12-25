@@ -11,7 +11,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     title: name ? `${name} products` : "Shop all products",
     description: name
       ? `Shop NutriNest ${name.toLowerCase()} products. Prices include all taxes, free delivery above ₹799.`
-      : "Browse the full NutriNest range: spices, oils, body care and home essentials. Prices include all taxes.",
+      : "Browse the full NutriNest range: daily nutrition, protein and fibre, and Ayurvedic herbals. Prices include all taxes.",
     alternates: { canonical: category ? `/shop?category=${category}` : "/shop" },
   };
 }

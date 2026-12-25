@@ -10,9 +10,9 @@ import { Wordmark } from "./logo";
 
 const NAV = [
   { href: "/shop", label: "Shop all" },
-  { href: "/shop?category=kitchen", label: "Kitchen" },
-  { href: "/shop?category=body-care", label: "Body care" },
-  { href: "/shop?category=home", label: "Home" },
+  { href: "/shop?category=daily-nutrition", label: "Daily nutrition" },
+  { href: "/shop?category=protein-gut", label: "Protein & fibre" },
+  { href: "/shop?category=ayurveda", label: "Ayurvedic" },
   { href: "/about", label: "Our story" },
 ];
 

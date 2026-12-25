@@ -8,12 +8,13 @@ export default function About() {
   return (
     <InfoPage eyebrow="Our story" title="A small shop for everyday goodness" intro="NutriNest started with a simple idea: the things you use every day should be easy to understand and fairly priced.">
       <h2>What we sell</h2>
-      <p>Pantry staples like spices, jaggery and cold-pressed oils; gentle body care; and useful things for the home. We keep the range small so we can know every product well.</p>
+      <p>Genuine nutrition supplements: daily multivitamins and minerals, plant protein and fibre, and Ayurvedic herbal blends. Every product is sold sealed, at or below its printed MRP, with the full label details on its page.</p>
       <h2>How we work</h2>
       <ul>
-        <li>Every product page lists what&apos;s inside or what it&apos;s made of.</li>
+        <li>Every product page lists its ingredients, nutrition information, how to use it and the label&apos;s safety notes.</li>
         <li>Prices are shown in rupees and include all taxes. If the selling price is below the MRP, both are shown; we don&apos;t invent discounts.</li>
         <li>We don&apos;t publish reviews we haven&apos;t received, and we don&apos;t make medical claims.</li>
+        <li>Supplements are not a substitute for a varied diet. If you are pregnant, nursing, under 18 or have a medical condition, check with your doctor first.</li>
         <li>Orders are packed by hand and shipped with tracking.</li>
       </ul>
       <h2>Talk to us</h2>

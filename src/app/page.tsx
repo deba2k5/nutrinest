@@ -9,15 +9,15 @@ import { CATEGORIES, STORE } from "@/config/store";
 import { repo } from "@/lib/db";
 
 const CATEGORY_ART: Record<string, string> = {
-  kitchen: "/images/categories/kitchen.svg",
-  "body-care": "/images/categories/body-care.svg",
-  home: "/images/categories/home.svg",
+  "daily-nutrition": "/images/categories/daily-nutrition.svg",
+  "protein-gut": "/images/categories/protein-gut.svg",
+  ayurveda: "/images/categories/ayurveda.svg",
 };
 
 const CATEGORY_TINT: Record<string, string> = {
-  kitchen: "from-turmeric-100 to-turmeric-200",
-  "body-care": "from-leaf-50 to-leaf-100",
-  home: "from-[#f7ece2] to-[#f0dccb]",
+  "daily-nutrition": "from-turmeric-100 to-turmeric-200",
+  "protein-gut": "from-leaf-50 to-leaf-100",
+  ayurveda: "from-[#f7ece2] to-[#f0dccb]",
 };
 
 // Rebuilt at most once a minute so stock badges stay current; admin edits refresh it immediately.
@@ -25,8 +25,15 @@ export const revalidate = 60;
 
 export default async function Home() {
   const products = (await repo().listProducts()).filter((p) => p.active);
+  // Only products marked as bestsellers in the admin panel are called bestsellers.
   const best = products.filter((p) => p.bestseller).slice(0, 8);
-  const bestsellers = best.length ? best : products.slice(0, 8);
+  const hasBest = best.length > 0;
+  const bestsellers = hasBest ? best : products.filter((p) => p.stock > 0).concat(products.filter((p) => p.stock <= 0)).slice(0, 8);
+  // Each category card shows a real product photo from that category when there is one.
+  const cover = (slug: string) => {
+    const p = products.find((x) => x.category === slug && x.images[0]);
+    return p ? { src: p.images[0], photo: true } : { src: CATEGORY_ART[slug], photo: false };
+  };
   // Hero shows real product photos once there are three; until then, the category illustrations.
   const photos = products.filter((p) => p.images[0]).slice(0, 3).map((p) => ({ src: p.images[0], alt: p.name }));
   const art = photos.length === 3 ? photos : CATEGORIES.map((c) => ({ src: CATEGORY_ART[c.slug], alt: c.name }));
@@ -42,7 +49,7 @@ export default async function Home() {
         <Reveal className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="eyebrow">Shop by category</p>
-            <h2 id="cat-title" className="mt-3 text-4xl text-leaf-800 md:text-5xl">Something for every corner</h2>
+            <h2 id="cat-title" className="mt-3 text-4xl text-leaf-800 md:text-5xl">Find what fits your routine</h2>
           </div>
           <Link href="/shop" className="group inline-flex items-center gap-2 font-bold text-leaf-700">
             View all products <ArrowIcon width={18} height={18} className="transition-transform group-hover:translate-x-1" />
@@ -53,7 +60,10 @@ export default async function Home() {
             <Reveal key={c.slug} delay={i * 0.12}>
               <Link href={`/shop?category=${c.slug}`} className={`group relative flex h-72 flex-col justify-end overflow-hidden rounded-[2rem] bg-gradient-to-br ${CATEGORY_TINT[c.slug]} p-7 md:h-96`}>
                 <div className="absolute -right-6 -top-6 h-[78%] w-[62%] rotate-6 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-2 group-hover:rotate-3 group-hover:scale-105">
-                  <Image src={CATEGORY_ART[c.slug]} alt="" fill sizes="(max-width: 768px) 60vw, 20vw" className="rounded-[1.5rem] object-cover shadow-lift" />
+                  {(() => {
+                    const img = cover(c.slug);
+                    return <Image src={img.src} alt="" fill sizes="(max-width: 768px) 60vw, 20vw" className={`rounded-[1.5rem] shadow-lift ${img.photo ? "bg-white object-contain p-4" : "object-cover"}`} />;
+                  })()}
                 </div>
                 <div className="relative">
                   <h3 className="text-3xl text-leaf-800">{c.name}</h3>
@@ -72,8 +82,8 @@ export default async function Home() {
       <section id="bestsellers" className="scroll-mt-24 bg-white/70 py-20 md:py-28" aria-labelledby="best-title">
         <div className="container-x">
           <Reveal className="text-center">
-            <p className="eyebrow">Bestsellers</p>
-            <h2 id="best-title" className="mt-3 text-4xl text-leaf-800 md:text-5xl">The ones people come back for</h2>
+            <p className="eyebrow">{hasBest ? "Bestsellers" : "The range"}</p>
+            <h2 id="best-title" className="mt-3 text-4xl text-leaf-800 md:text-5xl">{hasBest ? "The ones people come back for" : "Everyday nutrition, all in one place"}</h2>
             {anySample && <p className="mx-auto mt-3 max-w-lg text-sm text-muted">Some of these are sample products that show how the store works.</p>}
           </Reveal>
           {bestsellers.length === 0 ? (

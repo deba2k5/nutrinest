@@ -6,7 +6,7 @@ import { STORE } from "@/config/store";
 import { LogoMark } from "./logo";
 
 const COLS = [
-  { title: "Shop", links: [["All products", "/shop"], ["Kitchen", "/shop?category=kitchen"], ["Body care", "/shop?category=body-care"], ["Home", "/shop?category=home"]] },
+  { title: "Shop", links: [["All products", "/shop"], ["Daily nutrition", "/shop?category=daily-nutrition"], ["Protein & fibre", "/shop?category=protein-gut"], ["Ayurvedic herbals", "/shop?category=ayurveda"]] },
   { title: "Help", links: [["Track an order", "/track"], ["Shipping", "/shipping"], ["Returns & refunds", "/returns"], ["Contact us", "/contact"]] },
   { title: "About", links: [["Our story", "/about"], ["Privacy policy", "/privacy"], ["Terms of use", "/terms"], ["Your account", "/account"]] },
 ];

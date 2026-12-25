@@ -35,7 +35,7 @@ export function ProductForm({ product }: { product?: Product }) {
         <div className="grid gap-5 sm:grid-cols-3">
           <div>
             <label className="label" htmlFor="category">Category</label>
-            <select id="category" name="category" defaultValue={product?.category ?? "kitchen"} className="field">
+            <select id="category" name="category" defaultValue={product?.category ?? "daily-nutrition"} className="field">
               {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           </div>
@@ -65,12 +65,13 @@ export function ProductForm({ product }: { product?: Product }) {
         </div>
         <div>
           <label className="label" htmlFor="description">Description</label>
-          <textarea id="description" name="description" rows={5} required defaultValue={product?.description} className="field" />
+          <textarea id="description" name="description" rows={10} required maxLength={8000} defaultValue={product?.description} className="field" />
+          <p className="mt-1 text-xs text-muted">Start a line with &quot;## &quot; for a heading or &quot;- &quot; for a bullet. Rows like &quot;Energy | 9 kcal&quot; become a table.</p>
           <p className="mt-1 text-xs text-muted">Describe the product plainly. Avoid health or medical claims.</p>
         </div>
         <div>
-          <label className="label" htmlFor="ingredients">Ingredients / materials</label>
-          <textarea id="ingredients" name="ingredients" rows={3} required defaultValue={product?.ingredients} className="field" />
+          <label className="label" htmlFor="ingredients">Ingredients & nutrition</label>
+          <textarea id="ingredients" name="ingredients" rows={8} required maxLength={8000} defaultValue={product?.ingredients} className="field" />
         </div>
       </div>
 

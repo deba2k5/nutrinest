@@ -35,7 +35,7 @@ export function Hero({ art }: { art: Art[] }) {
       <div className="container-x relative grid items-center gap-10 pb-16 pt-10 md:pb-24 md:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-6">
         <motion.div style={{ opacity: fade }} className="relative z-10">
           <motion.p className="eyebrow" initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}>
-            Kitchen · Body care · Home
+            Daily nutrition · Protein · Ayurveda
           </motion.p>
           <h1 className="mt-5 text-[2.75rem] leading-[1.02] text-leaf-800 sm:text-6xl lg:text-[5.4rem]">
             <WordReveal text="Everyday goodness," delay={0.1} />
@@ -50,7 +50,7 @@ export function Hero({ art }: { art: Art[] }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.7, ease }}
           >
-            Spices, cold-pressed oils, gentle body care and home basics, chosen for simple ingredients and packed with care.
+            Genuine nutrition supplements at their printed MRP, with full ingredient and usage details on every product, packed with care.
           </motion.p>
           <motion.div
             className="mt-8 flex flex-wrap gap-3"

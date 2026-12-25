@@ -9,6 +9,10 @@ import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { categoryName, STORE } from "@/config/store";
 import { repo } from "@/lib/db";
+import { RichText } from "@/components/rich-text";
+
+// Product copy without the light formatting marks, for search engines and link previews.
+const plain = (t: string) => t.replace(/^## /gm, "").replace(/^[-•]\s+/gm, "").replace(/\s+/g, " ").trim();
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,7 +24,7 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).slug);
   if (!p) return { title: "Product not found" };
-  const description = `${p.name}, ${p.size}. ${p.description.slice(0, 140)}`;
+  const description = `${p.name}, ${p.size}. ${plain(p.description).slice(0, 140)}`;
   return {
     title: `${p.name} (${p.size})`,
     description,
@@ -42,7 +46,7 @@ export default async function ProductPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: p.name,
-    description: p.description,
+    description: plain(p.description).slice(0, 5000),
     image: p.images.map((src) => new URL(src, STORE.url).toString()),
     sku: p.slug,
     category: categoryName(p.category),
@@ -105,13 +109,13 @@ export default async function ProductPage({ params }: Props) {
               <summary className="flex cursor-pointer list-none items-center justify-between font-sans text-lg font-bold">
                 Description <span className="text-2xl text-leaf-500 transition-transform group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 whitespace-pre-line text-muted">{p.description}</p>
+              <div className="mt-3"><RichText text={p.description} /></div>
             </details>
             <details className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between font-sans text-lg font-bold">
-                Ingredients <span className="text-2xl text-leaf-500 transition-transform group-open:rotate-45">+</span>
+                Ingredients & nutrition <span className="text-2xl text-leaf-500 transition-transform group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 whitespace-pre-line text-muted">{p.ingredients}</p>
+              <div className="mt-3"><RichText text={p.ingredients} /></div>
             </details>
             <details className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between font-sans text-lg font-bold">
