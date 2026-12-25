@@ -61,7 +61,7 @@ export function Hero({ product }: { product: HeroProduct | null }) {
       <div className="container-x relative grid items-center gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-4">
         <motion.div style={{ opacity: fade, y: lift }} className="relative z-10">
           <motion.p className="eyebrow inline-flex items-center gap-3" {...show(0.05)}>
-            <span className="h-px w-8 bg-turmeric-500" /> <span className="sm:hidden">Nutrition · Protein · Ayurveda</span><span className="hidden sm:inline">Daily nutrition · Protein · Ayurveda</span>
+            <span className="h-px w-8 bg-turmeric-500" /> <span className="sm:hidden">Genuine Nutrilite · India</span><span className="hidden sm:inline">Genuine Nutrilite supplements · India</span>
           </motion.p>
 
           <h1 className="mt-4 text-[2.45rem] leading-[1.02] sm:mt-6 text-leaf-800 text-balance sm:text-6xl lg:text-[5.2rem]">
@@ -77,7 +77,7 @@ export function Hero({ product }: { product: HeroProduct | null }) {
           </h1>
 
           <motion.p className="mt-4 max-w-md text-base text-muted sm:mt-6 sm:text-lg" {...show(0.55)}>
-            Genuine supplements, sealed and sold at their printed MRP, with every label detail on the page before you buy.
+            Genuine Nutrilite supplements, sealed and sold at their printed MRP, with every label detail on the page before you buy.
           </motion.p>
 
           <motion.div className="mt-7 flex gap-3 sm:mt-9" {...show(0.7)}>

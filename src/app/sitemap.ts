@@ -1,12 +1,20 @@
 import type { MetadataRoute } from "next";
-import { STORE } from "@/config/store";
+import { CATEGORIES } from "@/config/store";
 import { repo } from "@/lib/db";
+import { abs, SITE } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = STORE.url.replace(/\/$/, "");
-  const pages = ["", "/shop", "/about", "/contact", "/shipping", "/returns", "/privacy", "/terms", "/track"].map((p) => ({ url: `${base}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.6 }));
-  const products = (await repo().listProducts()).filter((p) => p.active).map((p) => ({ url: `${base}/product/${p.slug}`, changeFrequency: "weekly" as const, priority: 0.8 }));
+  const now = new Date();
+  const pages: MetadataRoute.Sitemap = [
+    { url: SITE, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: abs("/shop"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    ...CATEGORIES.map((c) => ({ url: abs(`/shop?category=${c.slug}`), lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 })),
+    ...["/about", "/contact", "/shipping", "/returns", "/track", "/privacy", "/terms"].map((p) => ({ url: abs(p), changeFrequency: "monthly" as const, priority: 0.4 })),
+  ];
+  const products = (await repo().listProducts())
+    .filter((p) => p.active)
+    .map((p) => ({ url: abs(`/product/${p.slug}`), lastModified: now, changeFrequency: "weekly" as const, priority: 0.8, images: p.images.slice(0, 4).map((src) => abs(src)) }));
   return [...pages, ...products];
 }

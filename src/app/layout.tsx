@@ -7,6 +7,7 @@ import { Header } from "@/components/header";
 import { WhatsAppChat } from "@/components/whatsapp-chat";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { STORE } from "@/config/store";
+import { SEO_DESCRIPTION, SEO_KEYWORDS, SEO_TITLE } from "@/lib/seo";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["SOFT", "WONK", "opsz"], display: "swap" });
@@ -14,11 +15,16 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", displa
 
 export const metadata: Metadata = {
   metadataBase: new URL(STORE.url),
-  title: { default: `${STORE.name} · ${STORE.tagline}`, template: `%s · ${STORE.name}` },
-  description: "Shop multivitamins, plant protein, fibre and Ayurvedic herbal supplements from NutriNest. Prices include all taxes. Free delivery above ₹799. Order on WhatsAppt banking, or order on WhatsApp.",
+  title: { default: SEO_TITLE, template: `%s · ${STORE.name}` },
+  description: SEO_DESCRIPTION,
+  keywords: SEO_KEYWORDS,
   applicationName: STORE.name,
-  openGraph: { type: "website", siteName: STORE.name, locale: "en_IN" },
-  twitter: { card: "summary_large_image" },
+  category: "shopping",
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: STORE.name, locale: "en_IN", title: SEO_TITLE, description: SEO_DESCRIPTION, url: "/" },
+  twitter: { card: "summary_large_image", title: SEO_TITLE, description: SEO_DESCRIPTION },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined, other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined },
   icons: { icon: "/icon.svg" },
 };
 

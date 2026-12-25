@@ -10,6 +10,7 @@ import { Reveal } from "@/components/reveal";
 import { categoryName, STORE } from "@/config/store";
 import { repo } from "@/lib/db";
 import { RichText } from "@/components/rich-text";
+import { breadcrumbLd, ld } from "@/lib/seo";
 
 // Product copy without the light formatting marks, for search engines and link previews.
 const plain = (t: string) => t.replace(/^## /gm, "").replace(/^[-•]\s+/gm, "").replace(/\s+/g, " ").trim();
@@ -24,12 +25,15 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).slug);
   if (!p) return { title: "Product not found" };
-  const description = `${p.name}, ${p.size}. ${plain(p.description).slice(0, 140)}`;
+  const price = `₹${Math.round(p.price / 100).toLocaleString("en-IN")}`;
+  const description = `Buy ${p.name} (${p.size}) online at ${price}, its printed MRP. Genuine sealed pack, taxes included, free delivery above ₹799. ${plain(p.description)}`.slice(0, 300);
+  const title = `${p.name} (${p.size}): price & buy online`;
   return {
-    title: `${p.name} (${p.size})`,
+    title,
     description,
     alternates: { canonical: `/product/${p.slug}` },
-    openGraph: { title: p.name, description, images: p.images[0] ? [{ url: p.images[0] }] : undefined },
+    openGraph: { type: "website", title: `${p.name} (${p.size}) · ${price}`, description, url: `/product/${p.slug}`, images: p.images.slice(0, 4).map((url) => ({ url, alt: `${p.name} ${p.size} pack` })) },
+    twitter: { card: "summary_large_image", title: `${p.name} (${p.size}) · ${price}`, description, images: p.images[0] ? [p.images[0]] : undefined },
   };
 }
 
@@ -49,6 +53,7 @@ export default async function ProductPage({ params }: Props) {
     description: plain(p.description).slice(0, 5000),
     image: p.images.map((src) => new URL(src, STORE.url).toString()),
     sku: p.slug,
+    brand: /^Nutrilite\s/.test(p.name) ? { "@type": "Brand", name: "Nutrilite" } : undefined,
     category: categoryName(p.category),
     size: p.size,
     offers: {
@@ -64,7 +69,11 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="container-x pt-6 md:pt-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: ld(breadcrumbLd([{ name: "Home", path: "/" }, { name: categoryName(p.category), path: `/shop?category=${p.category}` }, { name: p.name, path: `/product/${p.slug}` }])) }}
+      />
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li><Link href="/" className="hover:text-leaf-700">Home</Link></li>

@@ -1,3 +1,4 @@
+import { FAQ, faqLd, ld, organizationLd, websiteLd } from "@/lib/seo";
 import Link from "next/link";
 import { Categories, type CategoryTile } from "@/components/home/categories";
 import { Hero, type HeroProduct } from "@/components/home/hero";
@@ -43,6 +44,7 @@ export default async function Home() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld([organizationLd(), websiteLd(), faqLd()]) }} />
       <Intro />
       <Hero product={hero} />
       <ScrollText />
@@ -129,6 +131,44 @@ export default async function Home() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Guide + questions: plain words for shoppers, and for search engines */}
+      <section className="container-x pt-20 md:pt-28" aria-labelledby="guide-title">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+          <Reveal>
+            <p className="eyebrow">Nutrilite, online</p>
+            <h2 id="guide-title" className="mt-3 text-4xl text-leaf-800 text-balance md:text-5xl">
+              Buy genuine <span className="italic text-turmeric-500">Nutrilite products</span> online in India
+            </h2>
+            <div className="mt-6 space-y-4 text-muted">
+              <p>
+                NutriNest stocks the Nutrilite range from Amway in sealed, original packs, each sold at the MRP printed on its label with
+                taxes included. Every product page lists the full label: ingredients, nutrition facts, how to use it and safety notes.
+              </p>
+              <p>
+                Shop <Link href="/shop?category=daily-nutrition" className="font-semibold text-leaf-700 underline decoration-turmeric-400 underline-offset-4">Nutrilite multivitamins and daily nutrition</Link>,{" "}
+                <Link href="/shop?category=protein-gut" className="font-semibold text-leaf-700 underline decoration-turmeric-400 underline-offset-4">Nutrilite All Plant Protein, fibre and probiotics</Link>, or{" "}
+                <Link href="/shop?category=ayurveda" className="font-semibold text-leaf-700 underline decoration-turmeric-400 underline-offset-4">Nutrilite Ayurvedic herbals</Link> such as Chyawanprash and Tulsi.
+                Order in one tap on WhatsApp. Delivery is ₹49, free above ₹799, anywhere in India.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <h3 className="font-sans text-sm font-bold uppercase tracking-[0.18em] text-turmeric-600">Common questions</h3>
+            <div className="mt-4 divide-y divide-ink/10 rounded-[1.75rem] bg-white/80 px-6 shadow-soft ring-1 ring-white">
+              {FAQ.map((f) => (
+                <details key={f.q} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-leaf-700/10 text-leaf-800 transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="mt-3 text-muted">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 

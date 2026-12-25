@@ -65,9 +65,10 @@ export function Footer() {
             </div>
           </div>
         </div>
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-leaf-300 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-leaf-300 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {STORE.name}. All prices in ₹, inclusive of all taxes.</p>
           <p>Orders on WhatsApp · confirmed in the chat</p>
+          <p className="basis-full text-xs text-leaf-400">NutriNest is an independent store, not the official Amway or Nutrilite website. Nutrilite and Amway are trademarks of their respective owners.</p>
         </div>
       </div>
     </footer>
