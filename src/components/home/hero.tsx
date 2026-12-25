@@ -40,6 +40,7 @@ export function Hero({ product }: { product: HeroProduct | null }) {
   return (
     <section
       ref={ref}
+      data-hero-under-nav
       className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-14 pt-24 md:pb-16 md:pt-36"
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || reduce) return;

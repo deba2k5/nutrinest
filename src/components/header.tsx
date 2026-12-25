@@ -75,7 +75,6 @@ export function Header() {
   }, [menu]);
 
   if (path.startsWith("/admin")) return null;
-  const home = path === "/";
 
   return (
     <>
@@ -132,8 +131,9 @@ export function Header() {
         </div>
       </motion.header>
 
-      {/* Pages other than home start below the floating bar; the home hero runs underneath it. */}
-      {!home && <div aria-hidden className="h-[5.5rem] md:h-[6.25rem]" />}
+      {/* Pages start below the floating bar; a hero marked data-hero-under-nav runs underneath it instead.
+          Decided in CSS so the server HTML and the browser always agree. */}
+      <div aria-hidden className="h-[5.5rem] md:h-[6.25rem] [body:has([data-hero-under-nav])_&]:hidden" />
 
       <AnimatePresence>
         {menu && (
