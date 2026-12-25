@@ -40,7 +40,7 @@ export function Hero({ product }: { product: HeroProduct | null }) {
   return (
     <section
       ref={ref}
-      className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-32 md:pt-36"
+      className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-14 pt-24 md:pb-16 md:pt-36"
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || reduce) return;
         const r = e.currentTarget.getBoundingClientRect();
@@ -57,13 +57,13 @@ export function Hero({ product }: { product: HeroProduct | null }) {
         </motion.p>
       </div>
 
-      <div className="container-x relative grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-4">
+      <div className="container-x relative grid items-center gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-4">
         <motion.div style={{ opacity: fade, y: lift }} className="relative z-10">
           <motion.p className="eyebrow inline-flex items-center gap-3" {...show(0.05)}>
-            <span className="h-px w-8 bg-turmeric-500" /> Daily nutrition · Protein · Ayurveda
+            <span className="h-px w-8 bg-turmeric-500" /> <span className="sm:hidden">Nutrition · Protein · Ayurveda</span><span className="hidden sm:inline">Daily nutrition · Protein · Ayurveda</span>
           </motion.p>
 
-          <h1 className="mt-6 text-[2.6rem] leading-[1.02] text-leaf-800 text-balance sm:text-6xl lg:text-[5.2rem]">
+          <h1 className="mt-4 text-[2.45rem] leading-[1.02] sm:mt-6 text-leaf-800 text-balance sm:text-6xl lg:text-[5.2rem]">
             <span className="block overflow-hidden pb-[0.08em]">
               <motion.span className="block" {...show(0.15, { opacity: 0, y: "100%" })}>Everyday nutrition</motion.span>
             </span>
@@ -75,22 +75,22 @@ export function Hero({ product }: { product: HeroProduct | null }) {
             </span>
           </h1>
 
-          <motion.p className="mt-6 max-w-md text-lg text-muted" {...show(0.55)}>
+          <motion.p className="mt-4 max-w-md text-base text-muted sm:mt-6 sm:text-lg" {...show(0.55)}>
             Genuine supplements, sealed and sold at their printed MRP, with every label detail on the page before you buy.
           </motion.p>
 
-          <motion.div className="mt-9 flex flex-wrap gap-3" {...show(0.7)}>
-            <Link href="/shop" className="btn btn-primary group h-14 px-8 text-[1.02rem]">
-              Shop the range
+          <motion.div className="mt-7 flex gap-3 sm:mt-9" {...show(0.7)}>
+            <Link href="/shop" className="btn btn-primary group h-13 flex-1 px-5 text-[0.98rem] sm:h-14 sm:flex-none sm:px-8 sm:text-[1.02rem]">
+              <span className="whitespace-nowrap"><span className="sm:hidden">Shop now</span><span className="hidden sm:inline">Shop the range</span></span>
               <ArrowIcon width={20} height={20} className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-            <Link href="#story" className="btn btn-ghost group h-14 px-7">
+            <Link href="#story" className="btn btn-ghost group h-13 whitespace-nowrap px-5 sm:h-14 sm:px-7">
               Our story
               <span className="grid h-6 w-6 place-items-center rounded-full bg-leaf-700/10 transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
             </Link>
           </motion.div>
 
-          <motion.ul className="mt-10 grid max-w-md grid-cols-3 gap-3 text-[0.8rem] font-semibold text-leaf-800" {...show(0.85)}>
+          <motion.ul className="mt-8 grid max-w-md grid-cols-3 gap-2 sm:mt-10 sm:gap-3 text-[0.8rem] font-semibold text-leaf-800" {...show(0.85)}>
             {[
               ["₹799+", "Free delivery"],
               ["MRP", "Never inflated"],
@@ -105,7 +105,7 @@ export function Hero({ product }: { product: HeroProduct | null }) {
         </motion.div>
 
         {/* Product stage: one pack turning in 3D on a lit pedestal */}
-        <div className="relative mx-auto aspect-square w-full max-w-[36rem]">
+        <div className="relative order-first mx-auto aspect-square w-full max-w-[21rem] sm:max-w-[28rem] lg:order-none lg:max-w-[36rem]">
           <motion.div className="absolute inset-[6%] rounded-full bg-gradient-to-br from-turmeric-100 via-cream to-leaf-100 shadow-lift ring-1 ring-white" {...show(0.2, { opacity: 0, scale: 0.7 })} />
           <motion.div className="absolute inset-[1%]" {...show(0.4, { opacity: 0, rotate: -40 })}>
             <SealRing />
