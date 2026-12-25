@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: STORE.name, locale: "en_IN", title: SEO_TITLE, description: SEO_DESCRIPTION, url: "/" },
   twitter: { card: "summary_large_image", title: SEO_TITLE, description: SEO_DESCRIPTION },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined, other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || "USPqx9ZZnke2BzB-IAniXY9rzi1iPX25GDGtUKtqUM4", other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined },
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: [{ url: "/apple-icon", sizes: "180x180" }] },
 };
 
