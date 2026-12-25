@@ -62,7 +62,7 @@ export function Hero({ art }: { art: Art[] }) {
               Shop now
               <ArrowIcon width={20} height={20} className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-            <Link href="#bestsellers" className="btn btn-ghost h-14 px-7">See bestsellers</Link>
+            <Link href="#bestsellers" className="btn btn-ghost h-14 px-7">Explore the range</Link>
           </motion.div>
           <motion.ul
             className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-leaf-700"
