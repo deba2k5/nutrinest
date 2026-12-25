@@ -44,3 +44,10 @@ next-env.d.ts
 # local development store and uploaded photos
 /.data
 /public/uploads
+
+# Auth0 credentials
+.env.local
+
+.auth0-mcp-state.json
+
+.auth0-mcp-writes.log
