@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "@/components/info-page";
 
-export const metadata: Metadata = { title: "Our story", description: "Why NutriNest keeps its range small, its labels clear and its prices honest." };
+export const metadata: Metadata = {
+  title: "About NutriNest: Nutrilite store in Kolkata",
+  description: "NutriNest is an online Nutrilite store run by an independent Amway Business Owner in Kolkata. Why we keep labels clear and prices at printed MRP.",
+  alternates: { canonical: "/about" },
+};
 
 export default function About() {
   return (

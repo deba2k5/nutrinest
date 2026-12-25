@@ -20,12 +20,26 @@ export const metadata: Metadata = {
   keywords: SEO_KEYWORDS,
   applicationName: STORE.name,
   category: "shopping",
+  authors: [{ name: STORE.name, url: STORE.url }],
+  creator: STORE.name,
+  publisher: STORE.name,
+  referrer: "origin-when-cross-origin",
+  formatDetection: { telephone: true, email: false, address: false },
+  appleWebApp: { capable: true, title: STORE.name, statusBarStyle: "default" },
+  other: {
+    "geo.region": "IN-WB",
+    "geo.placename": "Kolkata",
+    "geo.position": "22.5726;88.3639",
+    ICBM: "22.5726, 88.3639",
+    "content-language": "en-IN",
+    rating: "general",
+  },
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: STORE.name, locale: "en_IN", title: SEO_TITLE, description: SEO_DESCRIPTION, url: "/" },
   twitter: { card: "summary_large_image", title: SEO_TITLE, description: SEO_DESCRIPTION },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined, other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined },
-  icons: { icon: "/icon.svg" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: [{ url: "/apple-icon", sizes: "180x180" }] },
 };
 
 export const viewport: Viewport = {

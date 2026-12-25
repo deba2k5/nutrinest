@@ -10,7 +10,7 @@ import { Reveal } from "@/components/reveal";
 import { categoryName, STORE } from "@/config/store";
 import { repo } from "@/lib/db";
 import { RichText } from "@/components/rich-text";
-import { breadcrumbLd, ld } from "@/lib/seo";
+import { breadcrumbLd, ld, shippingLd } from "@/lib/seo";
 
 // Product copy without the light formatting marks, for search engines and link previews.
 const plain = (t: string) => t.replace(/^## /gm, "").replace(/^[-•]\s+/gm, "").replace(/\s+/g, " ").trim();
@@ -63,7 +63,9 @@ export default async function ProductPage({ params }: Props) {
       price: (p.price / 100).toFixed(2),
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
-      seller: { "@type": "Organization", name: STORE.seller.legalName },
+      priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
+      shippingDetails: shippingLd,
+      seller: { "@type": "Organization", name: STORE.seller.legalName, url: STORE.url },
     },
   };
 

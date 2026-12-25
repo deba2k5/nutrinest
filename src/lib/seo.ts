@@ -83,6 +83,9 @@ export function organizationLd() {
     "@type": "OnlineStore",
     "@id": `${SITE}/#store`,
     name: STORE.name,
+    alternateName: ["Nutri Nest", "nutrinest.store", "NutriNest Kolkata"],
+    image: abs("/opengraph-image"),
+    priceRange: "₹₹",
     url: SITE,
     logo: abs("/icon.svg"),
     description: SEO_DESCRIPTION,
@@ -100,6 +103,7 @@ export function websiteLd() {
     "@type": "WebSite",
     "@id": `${SITE}/#website`,
     name: STORE.name,
+    alternateName: ["Nutri Nest", "nutrinest.store"],
     url: SITE,
     inLanguage: "en-IN",
     publisher: { "@id": `${SITE}/#store` },
@@ -125,3 +129,25 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
 
 // Safe to drop into a <script type="application/ld+json">.
 export const ld = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+
+// Delivery facts for product structured data: ₹49 anywhere in India (free above ₹799), 1–2 days to pack, 3–7 days in transit.
+export const shippingLd = {
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", value: 49, currency: "INR" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+  deliveryTime: {
+    "@type": "ShippingDeliveryTime",
+    handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+    transitTime: { "@type": "QuantitativeValue", minValue: 3, maxValue: 7, unitCode: "DAY" },
+  },
+};
+
+export function itemListLd(items: { name: string; path: string; image?: string }[], name: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, url: abs(it.path), name: it.name, image: it.image ? abs(it.image) : undefined })),
+  };
+}
