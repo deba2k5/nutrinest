@@ -18,7 +18,7 @@ type Props = {
 };
 
 const DEG_PER_PX = 0.55;
-const AUTO_DEG_PER_SEC = 28;
+const AUTO_DEG_PER_SEC = 12;
 
 /**
  * A turntable built from the product's angle photos (front, side, back, side).

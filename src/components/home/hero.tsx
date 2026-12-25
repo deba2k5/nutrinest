@@ -1,20 +1,20 @@
 "use client";
 
 import { motion, MotionValue, type TargetAndTransition, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { ArrowIcon } from "../icons";
+import { Turntable } from "../product/turntable";
 import { Typewriter } from "../typewriter";
 import { useIntroDone } from "./intro";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export type HeroProduct = { slug: string; name: string; image: string };
+export type HeroProduct = { slug: string; name: string; images: string[] };
 
 const WORDS = ["your mornings.", "busy days.", "every age.", "the family."];
 
-export function Hero({ products }: { products: HeroProduct[] }) {
+export function Hero({ product }: { product: HeroProduct | null }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = !!useReducedMotion();
   const ready = useIntroDone();
@@ -31,7 +31,6 @@ export function Hero({ products }: { products: HeroProduct[] }) {
   const sx = useSpring(mx, { stiffness: 70, damping: 18 });
   const sy = useSpring(my, { stiffness: 70, damping: 18 });
 
-  const [main, left, right] = products;
   const show = (delay: number, from: TargetAndTransition = { opacity: 0, y: 24 }) => ({
     initial: reduce ? (false as const) : from,
     animate: ready || reduce ? ({ opacity: 1, y: 0, x: 0, scale: 1, rotate: 0 } as TargetAndTransition) : from,
@@ -105,19 +104,23 @@ export function Hero({ products }: { products: HeroProduct[] }) {
           </motion.ul>
         </motion.div>
 
-        {/* Product stage */}
+        {/* Product stage: one pack turning in 3D on a lit pedestal */}
         <div className="relative mx-auto aspect-square w-full max-w-[36rem]">
           <motion.div className="absolute inset-[6%] rounded-full bg-gradient-to-br from-turmeric-100 via-cream to-leaf-100 shadow-lift ring-1 ring-white" {...show(0.2, { opacity: 0, scale: 0.7 })} />
           <motion.div className="absolute inset-[1%]" {...show(0.4, { opacity: 0, rotate: -40 })}>
             <SealRing />
           </motion.div>
 
-          {main && <Floater product={main} sx={sx} sy={sy} p={p} depth={26} scroll={-60} className="left-[22%] top-[12%] w-[56%]" float={[0, -12, 0]} dur={6} enter={show(0.45, { opacity: 0, y: 90, scale: 0.9 })} priority sizes="(max-width: 1024px) 60vw, 380px" />}
-          {left && <Floater product={left} sx={sx} sy={sy} p={p} depth={52} scroll={-160} className="bottom-[4%] left-[0%] w-[38%]" float={[0, 9, 0]} dur={7} enter={show(0.65, { opacity: 0, x: -70, rotate: -10 })} sizes="(max-width: 1024px) 40vw, 240px" />}
-          {right && <Floater product={right} sx={sx} sy={sy} p={p} depth={70} scroll={-240} className="bottom-[10%] right-[0%] w-[36%]" float={[0, -10, 0]} dur={8} enter={show(0.8, { opacity: 0, x: 70, rotate: 10 })} sizes="(max-width: 1024px) 40vw, 230px" />}
+          {/* pedestal */}
+          <motion.div aria-hidden className="absolute bottom-[13%] left-1/2 h-[13%] w-[54%] -translate-x-1/2" {...show(0.35, { opacity: 0, y: 30 })}>
+            <div className="absolute inset-0 rounded-[50%] bg-gradient-to-b from-white to-turmeric-100 shadow-[0_30px_60px_-20px_rgba(31,61,36,.35)] ring-1 ring-white" />
+            <div className="absolute inset-x-[6%] top-[10%] h-[46%] rounded-[50%] bg-gradient-to-b from-turmeric-100/70 to-white" />
+          </motion.div>
+
+          {product && <Stage product={product} sx={sx} sy={sy} p={p} enter={show(0.45, { opacity: 0, y: 90, scale: 0.92 })} />}
 
           <motion.div
-            className="absolute right-[4%] top-[4%] grid h-24 w-24 place-items-center rounded-full bg-leaf-800 text-center text-[0.66rem] font-extrabold uppercase leading-tight tracking-[0.14em] text-turmeric-200 shadow-lift sm:h-28 sm:w-28"
+            className="absolute left-[0%] top-[30%] grid h-[4.6rem] w-[4.6rem] place-items-center rounded-full bg-leaf-800 text-center text-[0.54rem] sm:left-[1%] sm:text-[0.66rem] font-extrabold uppercase leading-tight tracking-[0.14em] text-turmeric-200 shadow-lift sm:h-28 sm:w-28"
             {...show(1.05, { opacity: 0, scale: 0, rotate: -90 })}
           >
             <span>
@@ -142,39 +145,46 @@ export function Hero({ products }: { products: HeroProduct[] }) {
 
 type Enter = { initial: false | TargetAndTransition; animate: TargetAndTransition; transition: object };
 
-type FloaterProps = {
-  product: HeroProduct;
-  sx: MotionValue<number>;
-  sy: MotionValue<number>;
-  p: MotionValue<number>;
-  depth: number;
-  scroll: number;
-  className: string;
-  float: number[];
-  dur: number;
-  enter: Enter;
-  priority?: boolean;
-  sizes: string;
-};
+type StageProps = { product: HeroProduct; sx: MotionValue<number>; sy: MotionValue<number>; p: MotionValue<number>; enter: Enter };
 
-/** One product on the stage: pointer parallax by depth, scroll parallax, an idle float, and a link to its page. */
-function Floater({ product, sx, sy, p, depth, scroll, className, float, dur, enter, priority, sizes }: FloaterProps) {
+/** The featured pack: a slow 3D turn you can grab, a little pointer and scroll parallax, and a contact shadow. */
+function Stage({ product, sx, sy, p, enter }: StageProps) {
   const reduce = useReducedMotion();
-  const x = useTransform(sx, (v) => v * depth);
-  const yPointer = useTransform(sy, (v) => v * depth);
-  const yScroll = useTransform(p, [0, 1], [0, reduce ? 0 : scroll]);
+  const x = useTransform(sx, (v) => v * 18);
+  const yPointer = useTransform(sy, (v) => v * 12);
+  const yScroll = useTransform(p, [0, 1], [0, reduce ? 0 : -70]);
   const y = useTransform(() => yPointer.get() + yScroll.get());
   return (
-    // The outermost moving layer carries the multiply blend, so the photo's white background melts into the stage.
-    <motion.div style={{ x, y }} className={`absolute mix-blend-multiply ${className}`}>
-      <motion.div {...enter}>
-        <motion.div animate={reduce ? undefined : { y: float }} transition={{ duration: dur, repeat: Infinity, ease: "easeInOut" }}>
-          <Link href={`/product/${product.slug}`} className="group relative block aspect-square" aria-label={product.name}>
-            <Image src={product.image} alt={product.name} fill priority={priority} sizes={sizes} className="object-contain transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
-          </Link>
+    <>
+      {/* contact shadow on the pedestal; it tightens as the pack bobs down */}
+      <motion.div aria-hidden style={{ x }} className="absolute bottom-[18%] left-1/2 h-[4%] w-[28%] -translate-x-1/2">
+        <motion.div
+          className="h-full w-full rounded-[50%] bg-leaf-900/30 blur-md"
+          animate={reduce ? undefined : { scaleX: [1, 0.9, 1], opacity: [0.9, 0.65, 0.9] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </motion.div>
+      {/* The outermost moving layer carries the multiply blend, so the loading photo's white melts into the stage. */}
+      <motion.div style={{ x, y }} className="absolute left-[14%] top-[12%] w-[72%] mix-blend-multiply">
+        <motion.div {...enter}>
+          <motion.div animate={reduce ? undefined : { y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
+            <div className="relative aspect-square">
+              <Turntable images={product.images} name={product.name} speed={8} showHint={false} priority sizes="(max-width: 1024px) 80vw, 420px" className="h-full w-full" />
+            </div>
+          </motion.div>
         </motion.div>
       </motion.div>
-    </motion.div>
+      <motion.div {...enter} className="absolute bottom-[0%] left-1/2 -translate-x-1/2">
+        <Link href={`/product/${product.slug}`} className="glass group inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[0.78rem] font-semibold text-leaf-800 shadow-soft">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-turmeric-400 opacity-70" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-turmeric-500" />
+          </span>
+          {product.name.replace(/^Nutrilite\s+/i, "")} · drag to turn
+          <ArrowIcon width={14} height={14} className="transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </motion.div>
+    </>
   );
 }
 

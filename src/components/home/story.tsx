@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, MotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { SpinViewer } from "../product/spin-viewer";
+import { Turntable } from "../product/turntable";
 
 const CHAPTERS = [
   { k: "Choose", t: "A short shelf, chosen with care.", d: "Daily multivitamins and minerals, plant protein and fibre, and Ayurvedic herbal blends. A small range we can know well." },
@@ -20,7 +20,7 @@ export function Story({ images, name, slug, category }: Props) {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
-  const angle = useTransform(p, [0, 1], [0, reduce ? 0 : 540]);
+  const angle = useTransform(p, [0, 1], [-20, reduce ? -20 : 340]);
   const scale = useTransform(p, [0, 0.15, 0.85, 1], [0.86, 1, 1, 0.92]);
   const ring = useTransform(p, [0, 1], [0, 1]);
   const [active, setActive] = useState(0);
@@ -75,8 +75,8 @@ export function Story({ images, name, slug, category }: Props) {
           <motion.div style={{ scale }} className="order-1 mx-auto w-[min(56vw,30rem)] md:order-2 md:w-[min(42vw,30rem)]">
             <div className={`tint-${category} relative isolate aspect-square overflow-hidden rounded-full shadow-[0_40px_120px_-30px_rgb(0_0_0/0.6)] ring-1 ring-white/20`}>
               <div aria-hidden className="absolute inset-[18%] rounded-full bg-white/60 blur-2xl" />
-              <div className="absolute inset-[12%] mix-blend-multiply">
-                <SpinViewer images={images} name={name} angle={angle} autoSpin={false} showHint={false} sizes="(max-width: 768px) 78vw, 480px" className="h-full w-full" />
+              <div className="absolute inset-[8%]">
+                <Turntable images={images} name={name} angle={angle} interactive={false} showHint={false} sizes="(max-width: 768px) 60vw, 480px" className="h-full w-full" />
               </div>
             </div>
           </motion.div>

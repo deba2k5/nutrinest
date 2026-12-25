@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
-import { SpinViewer } from "./spin-viewer";
+import { Turntable } from "./turntable";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -21,10 +21,10 @@ export function Gallery({ images, name, category }: { images: string[]; name: st
 
         <AnimatePresence mode="wait" initial={false}>
           {mode === "spin" ? (
-            // The viewer blends its own white panel, so it sits in a plain (untransformed) box.
-            <motion.div key="spin" className="absolute inset-[6%] mix-blend-multiply" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}>
-              <SpinViewer images={images} name={name} priority className="h-full w-full" />
-            </motion.div>
+            // A plain box: the turntable blends its placeholder photo straight onto the tinted panel.
+            <div key="spin" className="absolute inset-[4%]">
+              <Turntable images={images} name={name} priority className="h-full w-full" />
+            </div>
           ) : (
             <motion.div
               key={`photo-${i}`}
@@ -60,7 +60,7 @@ export function Gallery({ images, name, category }: { images: string[]; name: st
             {(["spin", "photo"] as const).map((m) => (
               <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className="relative rounded-full px-3.5 py-1.5">
                 {mode === m && <motion.span layoutId="gallery-mode" className="absolute inset-0 rounded-full bg-leaf-700" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
-                <span className={`relative ${mode === m ? "text-white" : "text-leaf-800"}`}>{m === "spin" ? "360°" : "Photos"}</span>
+                <span className={`relative ${mode === m ? "text-white" : "text-leaf-800"}`}>{m === "spin" ? "3D · 360°" : "Photos"}</span>
               </button>
             ))}
           </div>

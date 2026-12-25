@@ -28,14 +28,13 @@ export default async function Home() {
   const hasBest = best.length > 0;
   const range = hasBest ? best : [...products.filter((p) => p.stock > 0), ...products.filter((p) => p.stock <= 0)].slice(0, 8);
 
-  // Hero stage: one product from each category, so the first screen shows the whole range.
-  const hero: HeroProduct[] = CATEGORIES.map((c) => withPhotos.find((p) => p.category === c.slug))
-    .filter((p) => !!p)
-    .map((p) => ({ slug: p.slug, name: p.name, image: p.images[0] }));
-
   // Story: a daily-nutrition pack with a full set of angle photos turns as the visitor scrolls.
   const turntable = withPhotos.filter((p) => p.images.length >= 4);
   const spinner = turntable.find((p) => p.category === "daily-nutrition") ?? turntable[0] ?? withPhotos.find((p) => p.images.length >= 3);
+
+  // Hero: a different pack from the story, turning in 3D on its own stage.
+  const featured = turntable.find((p) => p.slug.includes("daily") && p !== spinner) ?? turntable.find((p) => p !== spinner) ?? spinner ?? withPhotos[0];
+  const hero: HeroProduct | null = featured ? { slug: featured.slug, name: featured.name, images: featured.images } : null;
 
   const tiles: CategoryTile[] = CATEGORIES.map((c) => {
     const inCat = withPhotos.filter((p) => p.category === c.slug);
@@ -45,7 +44,7 @@ export default async function Home() {
   return (
     <>
       <Intro />
-      <Hero products={hero} />
+      <Hero product={hero} />
       <ScrollText />
 
       {/* Categories */}
