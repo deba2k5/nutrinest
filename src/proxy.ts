@@ -1,26 +1,12 @@
-import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { auth0 } from "@/lib/auth0";
 
-// Keeps the Supabase login session fresh on account and admin pages. Does nothing until Supabase is connected.
+// Mounts Auth0's /auth/* routes and keeps the sign-in session fresh. Does nothing until Auth0 is configured.
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  let response = NextResponse.next({ request });
-  if (!url || !key) return response;
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
-        for (const { name, value } of list) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
-        for (const { name, value, options } of list) response.cookies.set(name, value, options);
-      },
-    },
-  });
-  await supabase.auth.getUser();
-  return response;
+  if (!auth0) return NextResponse.next();
+  return auth0.middleware(request);
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/admin/:path*", "/checkout", "/api/checkout"],
+  matcher: ["/((?!_next/static|_next/image|images/|uploads/|icon.svg|favicon.ico|sitemap.xml|robots.txt).*)"],
 };

@@ -1,12 +1,12 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { env, localMode } from "./env";
+import { env } from "./env";
 
 // Signed cookies for the local development store (customer and admin sign-in without Supabase).
 const secret = () => {
   if (env.sessionSecret) return env.sessionSecret;
-  if (localMode()) return "nutrinest-local-development-only";
+  if (!env.production && !env.onVercel) return "nutrinest-local-development-only";
   throw new Error("SESSION_SECRET is not set");
 };
 

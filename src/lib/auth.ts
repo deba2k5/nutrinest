@@ -1,36 +1,36 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { hasSupabase } from "./env";
+import { auth0 } from "./auth0";
+import { env, localAuth } from "./env";
 import { readCookie } from "./session";
-import { supabaseForUser, supabaseService } from "./supabase/server";
 
-export type Customer = { id: string; email: string };
+export type Customer = { id: string; email: string; name: string; emailVerified: boolean };
 
 export const CUSTOMER_COOKIE = "nn_customer";
 export const ADMIN_COOKIE = "nn_admin";
 
-/** The signed-in shopper, or null. Supabase Auth in production; a signed cookie while developing. */
+/** The signed-in shopper, or null. Auth0 in production; a signed cookie while developing without Auth0. */
 export async function getCustomer(): Promise<Customer | null> {
-  if (hasSupabase()) {
-    const { data } = await (await supabaseForUser()).auth.getUser();
-    return data.user ? { id: data.user.id, email: data.user.email ?? "" } : null;
+  if (auth0) {
+    const session = await auth0.getSession();
+    if (!session) return null;
+    const u = session.user;
+    return { id: u.sub, email: (u.email ?? "").toLowerCase(), name: u.name ?? u.nickname ?? "", emailVerified: !!u.email_verified };
   }
-  return readCookie<Customer>(CUSTOMER_COOKIE);
+  return localAuth() ? readCookie<Customer>(CUSTOMER_COOKIE) : null;
 }
 
-/** True only for a signed-in admin: a Supabase user listed in public.admins, or the local password. */
+/**
+ * True only for an admin: an Auth0 user with a verified email listed in ADMIN_EMAILS,
+ * or, while developing without Auth0, someone who entered ADMIN_PASSWORD.
+ */
 export async function isAdmin(): Promise<boolean> {
-  if (hasSupabase()) {
-    const { data } = await (await supabaseForUser()).auth.getUser();
-    if (!data.user) return false;
-    const { data: row } = await supabaseService().from("admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
-    return !!row;
+  if (auth0) {
+    const c = await getCustomer();
+    return !!c && c.emailVerified && env.adminEmails.includes(c.email);
   }
-  return !!(await readCookie<{ admin: true }>(ADMIN_COOKIE))?.admin;
+  return localAuth() && !!(await readCookie<{ admin: true }>(ADMIN_COOKIE))?.admin;
 }
 
 /** Stable id for a local development customer, derived from their email. */
-export const localCustomerId = (email: string) => {
-  const h = createHash("sha256").update(email.toLowerCase()).digest("hex");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
-};
+export const localCustomerId = (email: string) => `local|${createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 24)}`;

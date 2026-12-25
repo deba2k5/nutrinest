@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LogoMark } from "@/components/logo";
 import { requireAdmin } from "@/lib/admin";
+import { auth0 } from "@/lib/auth0";
 import { repo } from "@/lib/db";
 import { adminLogout } from "../login/actions";
 
@@ -23,9 +24,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <Link href="/admin/products" className="rounded-full px-3 py-2 hover:bg-white/10">Products</Link>
           </nav>
           <Link href="/" className="hidden text-sm text-leaf-200 hover:text-white sm:block">View store ↗</Link>
-          <form action={adminLogout}>
-            <button className="rounded-full px-3 py-2 text-sm font-semibold text-leaf-200 hover:bg-white/10 hover:text-white">Sign out</button>
-          </form>
+          {auth0 ? (
+            <a href="/auth/logout" className="rounded-full px-3 py-2 text-sm font-semibold text-leaf-200 hover:bg-white/10 hover:text-white">Sign out</a>
+          ) : (
+            <form action={adminLogout}>
+              <button className="rounded-full px-3 py-2 text-sm font-semibold text-leaf-200 hover:bg-white/10 hover:text-white">Sign out</button>
+            </form>
+          )}
         </div>
       </header>
       {kind === "local" && (

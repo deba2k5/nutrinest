@@ -3,11 +3,12 @@ import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { getCustomer } from "@/lib/auth";
 import { repo } from "@/lib/db";
-import { hasSupabase, localMode } from "@/lib/env";
+import { auth0 } from "@/lib/auth0";
+import { localAuth } from "@/lib/env";
 import { statusText } from "@/lib/orders";
 import { rupees } from "@/lib/pricing";
-import { signOut } from "./actions";
-import { LoginForm } from "./login-form";
+import { localSignOut } from "./actions";
+import { LocalLoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Your account", robots: { index: false } };
 
@@ -15,15 +16,21 @@ export default async function AccountPage() {
   const customer = await getCustomer();
 
   if (!customer) {
-    const available = hasSupabase() || localMode();
     return (
       <div className="container-x pt-14">
         <div className="mx-auto max-w-md">
           <p className="eyebrow text-center">Your account</p>
-          <h1 className="mt-3 text-center text-5xl text-leaf-800">Welcome back</h1>
-          <p className="mt-3 text-center text-muted">Sign in to see your orders. You can also check out as a guest.</p>
-          {available ? (
-            <LoginForm local={!hasSupabase()} />
+          <h1 className="mt-3 text-center text-5xl text-leaf-800">Welcome</h1>
+          <p className="mt-3 text-center text-muted">Sign in to see your orders and check out faster. You can also check out as a guest.</p>
+          {auth0 ? (
+            <div className="mt-8 grid gap-3 rounded-[2rem] bg-white p-7 shadow-soft">
+              {/* Plain links, not <Link>: these go to Auth0's server routes. */}
+              <a href="/auth/login?returnTo=/account" className="btn btn-primary w-full">Sign in</a>
+              <a href="/auth/login?screen_hint=signup&returnTo=/account" className="btn btn-ghost w-full">Create an account</a>
+              <p className="text-center text-xs text-muted">Secure sign-in by Auth0. Use email, or Google if it&apos;s enabled.</p>
+            </div>
+          ) : localAuth() ? (
+            <LocalLoginForm />
           ) : (
             <p className="mt-8 rounded-2xl bg-turmeric-50 p-4 text-center font-semibold text-turmeric-600">Accounts open soon. You can still track any order with its number.</p>
           )}
@@ -45,11 +52,15 @@ export default async function AccountPage() {
           <div>
             <p className="eyebrow">Your account</p>
             <h1 className="mt-2 text-5xl text-leaf-800">Your orders</h1>
-            <p className="mt-2 text-muted">Signed in as {customer.email}</p>
+            <p className="mt-2 text-muted">Signed in as {customer.name && customer.name !== customer.email ? `${customer.name} · ` : ""}{customer.email}</p>
           </div>
-          <form action={signOut}>
-            <button className="btn btn-ghost">Sign out</button>
-          </form>
+          {auth0 ? (
+            <a href="/auth/logout" className="btn btn-ghost">Sign out</a>
+          ) : (
+            <form action={localSignOut}>
+              <button className="btn btn-ghost">Sign out</button>
+            </form>
+          )}
         </div>
 
         {orders.length === 0 ? (

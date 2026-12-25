@@ -3,28 +3,9 @@
 
 create extension if not exists pgcrypto;
 
--- ---------------------------------------------------------------- admins
-create table if not exists public.admins (
-  user_id uuid primary key references auth.users (id) on delete cascade,
-  created_at timestamptz not null default now()
-);
-alter table public.admins enable row level security;
-
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (select 1 from public.admins where user_id = auth.uid());
-$$;
-revoke all on function public.is_admin() from public;
-grant execute on function public.is_admin() to anon, authenticated;
-
-drop policy if exists "admins read own row" on public.admins;
-create policy "admins read own row" on public.admins for select to authenticated using (user_id = auth.uid());
--- No insert/update/delete policies: add admins from the SQL editor only (see README).
+-- Sign-in is handled by Auth0, not Supabase Auth. The NutriNest server talks to this database with
+-- the service-role key after checking the Auth0 session, so the public (anon) role gets almost nothing:
+-- it may read active products, and nothing else.
 
 -- ---------------------------------------------------------------- products
 create table if not exists public.products (
@@ -49,16 +30,15 @@ create table if not exists public.products (
 alter table public.products enable row level security;
 
 drop policy if exists "anyone reads active products" on public.products;
-create policy "anyone reads active products" on public.products for select to anon, authenticated using (active or public.is_admin());
-drop policy if exists "admins manage products" on public.products;
-create policy "admins manage products" on public.products for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "anyone reads active products" on public.products for select to anon, authenticated using (active);
+-- No write policies: products are changed only by the server (service role) for Auth0-verified admins.
 
 -- ---------------------------------------------------------------- orders
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   order_number text not null unique,
   access_token text not null,
-  user_id uuid references auth.users (id) on delete set null,
+  user_id text check (user_id is null or length(user_id) <= 128), -- Auth0 user id ("sub"), e.g. auth0|abc123
   customer_name text not null check (length(customer_name) between 2 and 80),
   phone text not null check (phone ~ '^[6-9][0-9]{9}$'),
   email text,
@@ -83,11 +63,8 @@ create table if not exists public.orders (
 create index if not exists orders_user_idx on public.orders (user_id, created_at desc);
 alter table public.orders enable row level security;
 
-drop policy if exists "customers read own orders" on public.orders;
-create policy "customers read own orders" on public.orders for select to authenticated using (user_id = auth.uid() or public.is_admin());
-drop policy if exists "admins update orders" on public.orders;
-create policy "admins update orders" on public.orders for update to authenticated using (public.is_admin()) with check (public.is_admin());
--- Orders are created only by the server (service role) after it prices the cart itself.
+-- No policies at all: orders hold names, phones and addresses, so only the server (service role) reads
+-- or writes them, after checking the Auth0 session or the order's private link.
 
 -- ---------------------------------------------------------------- updated_at
 create or replace function public.touch_updated_at()
@@ -151,9 +128,4 @@ on conflict (id) do nothing;
 
 drop policy if exists "anyone views product photos" on storage.objects;
 create policy "anyone views product photos" on storage.objects for select to anon, authenticated using (bucket_id = 'product-images');
-drop policy if exists "admins upload product photos" on storage.objects;
-create policy "admins upload product photos" on storage.objects for insert to authenticated with check (bucket_id = 'product-images' and public.is_admin());
-drop policy if exists "admins change product photos" on storage.objects;
-create policy "admins change product photos" on storage.objects for update to authenticated using (bucket_id = 'product-images' and public.is_admin());
-drop policy if exists "admins delete product photos" on storage.objects;
-create policy "admins delete product photos" on storage.objects for delete to authenticated using (bucket_id = 'product-images' and public.is_admin());
+-- No write policies: photos are uploaded only by the server (service role) for Auth0-verified admins.
